@@ -1,0 +1,65 @@
+<UserControl x:Class="SOM.FinancePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:som="clr-namespace:SOM">
+    <TabControl x:Name="Tabs">
+        <TabItem x:Name="TabOverview">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="10">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock x:Name="LblYear" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox x:Name="CbYear" Width="90" Margin="0,0,16,0" SelectionChanged="Period_Changed"/>
+                        <TextBlock x:Name="LblMonth" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox x:Name="CbMonth" Width="150" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Period_Changed"/>
+                    </StackPanel>
+
+                    <TextBlock x:Name="HdMonth" Style="{StaticResource Head}"/>
+                    <WrapPanel x:Name="CardsMonth"/>
+                    <TextBlock x:Name="HdYear" Style="{StaticResource Head}"/>
+                    <WrapPanel x:Name="CardsYear"/>
+
+                    <TextBlock x:Name="HdChart1" Style="{StaticResource Head}"/>
+                    <som:BarChart x:Name="Chart1" Height="240" Margin="0,0,0,6"/>
+                    <TextBlock x:Name="HdChart2" Style="{StaticResource Head}"/>
+                    <som:BarChart x:Name="Chart2" Height="200" Margin="0,0,0,6"/>
+
+                    <TextBlock x:Name="HdTable" Style="{StaticResource Head}"/>
+                    <DataGrid x:Name="DgMonths" Style="{StaticResource Grid}"/>
+
+                    <TextBlock x:Name="HdAnalytics" Style="{StaticResource Head}" Margin="0,16,0,6"/>
+                    <WrapPanel x:Name="CardsAnalytics"/>
+                    <Grid Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock x:Name="HdByStatus" Style="{StaticResource Head}"/>
+                            <DataGrid x:Name="DgByStatus" Style="{StaticResource Grid}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock x:Name="HdTopClients" Style="{StaticResource Head}"/>
+                            <DataGrid x:Name="DgTopClients" Style="{StaticResource Grid}"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+        <TabItem x:Name="TabJournal">
+            <DockPanel Margin="10">
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <ComboBox x:Name="CbKind" Width="170" Margin="0,0,10,0" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Journal_Filter"/>
+                    <TextBlock x:Name="LblSearch" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBox x:Name="TbSearch" Width="200" Margin="0,0,16,0" VerticalContentAlignment="Center" TextChanged="Journal_Filter"/>
+                    <Button Style="{StaticResource Btn}" x:Name="BtnAdd" Click="Add_Click"/>
+                    <Button Style="{StaticResource Btn}" x:Name="BtnEdit" Click="Edit_Click"/>
+                    <Button Style="{StaticResource Btn}" x:Name="BtnDel" Click="Del_Click"/>
+                    <Button Style="{StaticResource Btn}" x:Name="BtnCsv" Click="Csv_Click"/>
+                </WrapPanel>
+                <TextBlock x:Name="TxtJournalFooter" DockPanel.Dock="Bottom" Margin="0,6,0,0" Foreground="Gray"/>
+                <DataGrid x:Name="DgJournal" Style="{StaticResource Grid}" MouseDoubleClick="Edit_Click"/>
+            </DockPanel>
+        </TabItem>
+    </TabControl>
+</UserControl>

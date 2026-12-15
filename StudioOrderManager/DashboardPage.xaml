@@ -1,0 +1,26 @@
+<UserControl x:Class="SOM.DashboardPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:som="clr-namespace:SOM">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Text="{som:Tr Nav_dashboard}" FontSize="22" FontWeight="Bold" Margin="0,0,0,10"/>
+            <WrapPanel x:Name="Cards"/>
+            <Grid Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="{som:Tr UpcomingDeadlines}" Style="{StaticResource Head}"/>
+                    <DataGrid x:Name="DgUpcoming" Style="{StaticResource Grid}" RowStyle="{StaticResource OrderRowStyle}" MouseDoubleClick="Grid_DoubleClick"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="{som:Tr RecentOrders}" Style="{StaticResource Head}"/>
+                    <DataGrid x:Name="DgRecent" Style="{StaticResource Grid}" MouseDoubleClick="Grid_DoubleClick"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

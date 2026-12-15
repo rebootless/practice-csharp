@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{8B1C3F6A-2D47-4E5B-9A10-5C7E21D0A4B3}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>SOM</RootNamespace>
+    <AssemblyName>SOM</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <WarningLevel>4</WarningLevel>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+    <LangVersion>7.3</LangVersion>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <StartAction>Project</StartAction>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>none</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="System.Xml" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+    <Compile Include="App.xaml.cs">
+      <DependentUpon>App.xaml</DependentUpon>
+    </Compile>
+    <Page Include="CalendarPage.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="CalendarPage.xaml.cs">
+      <DependentUpon>CalendarPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="ClientsPage.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="ClientsPage.xaml.cs">
+      <DependentUpon>ClientsPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="DashboardPage.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="DashboardPage.xaml.cs">
+      <DependentUpon>DashboardPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="EntryWindow.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="EntryWindow.xaml.cs">
+      <DependentUpon>EntryWindow.xaml</DependentUpon>
+    </Compile>
+    <Page Include="FileTargetWindow.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="FileTargetWindow.xaml.cs">
+      <DependentUpon>FileTargetWindow.xaml</DependentUpon>
+    </Compile>
+    <Page Include="FinancePage.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="FinancePage.xaml.cs">
+      <DependentUpon>FinancePage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="GalleryPage.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="GalleryPage.xaml.cs">
+      <DependentUpon>GalleryPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="MainWindow.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="MainWindow.xaml.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </Compile>
+    <Page Include="OrderWindow.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="OrderWindow.xaml.cs">
+      <DependentUpon>OrderWindow.xaml</DependentUpon>
+    </Compile>
+    <Page Include="OrdersPage.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="OrdersPage.xaml.cs">
+      <DependentUpon>OrdersPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="PricesPage.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="PricesPage.xaml.cs">
+      <DependentUpon>PricesPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="SearchPage.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="SearchPage.xaml.cs">
+      <DependentUpon>SearchPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="SettingsPage.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="SettingsPage.xaml.cs">
+      <DependentUpon>SettingsPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="TablesPage.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="TablesPage.xaml.cs">
+      <DependentUpon>TablesPage.xaml</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Core\Strings.cs" />
+    <Compile Include="Core\Loc.cs" />
+    <Compile Include="Core\Logic.cs" />
+    <Compile Include="Core\Models.cs" />
+    <Compile Include="Core\Store.cs" />
+    <Compile Include="Ui.cs" />
+    <Compile Include="Dialogs.cs" />
+    <Compile Include="BarChart.cs" />
+    <Compile Include="TrExtension.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

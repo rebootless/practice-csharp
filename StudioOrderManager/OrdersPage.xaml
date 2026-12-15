@@ -1,0 +1,19 @@
+<UserControl x:Class="SOM.OrdersPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:som="clr-namespace:SOM">
+    <DockPanel>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBlock Text="{som:Tr Search}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBox x:Name="TbSearch" Width="220" Margin="0,0,10,0" VerticalContentAlignment="Center" TextChanged="Filter_Changed"/>
+            <ComboBox x:Name="CbStatus" Width="170" Margin="0,0,10,0" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Filter_Changed"/>
+            <CheckBox x:Name="ChkUnpaid" VerticalAlignment="Center" Margin="0,0,16,0" Click="Filter_Changed" Content="{som:Tr OnlyUnpaid}"/>
+            <Button Style="{StaticResource Btn}" x:Name="BtnNew" Click="New_Click"/>
+            <Button Style="{StaticResource Btn}" x:Name="BtnEdit" Click="Edit_Click"/>
+            <Button Style="{StaticResource Btn}" x:Name="BtnDup" Click="Dup_Click"/>
+            <Button Style="{StaticResource Btn}" x:Name="BtnDel" Click="Del_Click"/>
+        </WrapPanel>
+        <TextBlock x:Name="TxtFooter" DockPanel.Dock="Bottom" Margin="0,6,0,0" Foreground="Gray"/>
+        <DataGrid x:Name="Dg" Style="{StaticResource Grid}" RowStyle="{StaticResource OrderRowStyle}" MouseDoubleClick="Edit_Click"/>
+    </DockPanel>
+</UserControl>
