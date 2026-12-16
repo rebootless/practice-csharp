@@ -14,7 +14,6 @@
 
             <TextBlock Text="{som:Tr DefaultCurrency}" Style="{StaticResource Lbl}"/>
             <ComboBox x:Name="CbCur" Width="260" HorizontalAlignment="Left" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Cur_Changed"/>
-            <TextBlock Text="{som:Tr CurrencyNote}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
 
             <TextBlock Text="{som:Tr ReminderDays}" Style="{StaticResource Lbl}"/>
             <ComboBox x:Name="CbDays" Width="260" HorizontalAlignment="Left" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Days_Changed"/>
@@ -24,12 +23,10 @@
             <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                 <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconFolderOpen}" x:Name="BtnFolder" Click="Folder_Click"/>
             </StackPanel>
-            <TextBlock Text="{som:Tr DataNote}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
 
             <TextBlock Text="{som:Tr Licenses}" Style="{StaticResource Head}" Margin="0,22,0,4"/>
             <TextBlock Text="{som:Tr LicIcons}" TextWrapping="Wrap" Margin="0,0,0,2"/>
             <TextBlock Text="{som:Tr LicFont}" TextWrapping="Wrap" Margin="0,0,0,2"/>
-            <TextBlock Text="{som:Tr LicNote}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
 
             <TextBlock x:Name="TxtAbout" Foreground="{DynamicResource MutedBrush}" Margin="0,26,0,0"/>
         </StackPanel>

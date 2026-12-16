@@ -275,7 +275,7 @@ namespace SOM
         public static readonly string[] Codes = { "UAH", "RUB", "USD", "EUR", "KZT" };
 
         /// <summary>Default currency for new records.</summary>
-        public static string Def { get { return Store.Data == null ? "UAH" : Store.Data.Settings.Currency; } }
+        public static string Def { get { return Store.Data == null ? "USD" : Store.Data.Settings.Currency; } }
 
         public static string Num(decimal v) { return v.ToString("#,##0.##", Loc.Culture); }
 

@@ -132,7 +132,7 @@ namespace SOM
         [DataMember] public int ReminderDays { get; set; }
         [DataMember] public string Theme { get; set; }   // "light" | "dark"
 
-        public AppSettings() { Language = "en"; Currency = "UAH"; ReminderDays = 3; Theme = "light"; }
+        public AppSettings() { Language = "en"; Currency = "USD"; ReminderDays = 3; Theme = "light"; }
     }
 
     [DataContract]
@@ -163,8 +163,8 @@ namespace SOM
             if (Dismissed == null) Dismissed = new List<string>();
             if (Settings.ReminderDays < 0) Settings.ReminderDays = 3;
             if (string.IsNullOrEmpty(Settings.Language)) Settings.Language = "en";
-            if (string.IsNullOrEmpty(Settings.Currency)) Settings.Currency = "UAH";
-            if (Array.IndexOf(Money.Codes, Settings.Currency) < 0) Settings.Currency = "UAH";
+            if (string.IsNullOrEmpty(Settings.Currency)) Settings.Currency = "USD";
+            if (Array.IndexOf(Money.Codes, Settings.Currency) < 0) Settings.Currency = "USD";
             if (Settings.ViewCurrencies == null) Settings.ViewCurrencies = new List<string>();
             Settings.ViewCurrencies.RemoveAll(c => Array.IndexOf(Money.Codes, c) < 0);
             if (Settings.Theme != "dark") Settings.Theme = "light";
