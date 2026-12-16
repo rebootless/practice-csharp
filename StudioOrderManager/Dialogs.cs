@@ -22,12 +22,15 @@ namespace SOM
             if (owner != null && owner.IsVisible) w.Owner = owner;
             else w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
             Ui.ApplyLang(w);
+            w.Style = (Style)Application.Current.FindResource("AppWindow");
             return w;
         }
 
         static Button Btn(string text, bool isDefault, bool isCancel, RoutedEventHandler click)
         {
-            var b = new Button { Content = text, MinWidth = 80, IsDefault = isDefault, IsCancel = isCancel, Margin = new Thickness(6, 0, 0, 0) };
+            var b = new Button { Content = text, MinWidth = 84, IsDefault = isDefault, IsCancel = isCancel, Margin = new Thickness(8, 0, 0, 0) };
+            b.Style = (Style)Application.Current.FindResource(isDefault ? "BtnPrimary" : "Btn");
+            b.Margin = new Thickness(8, 0, 0, 0);
             b.Click += click;
             return b;
         }

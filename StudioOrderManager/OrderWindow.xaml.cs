@@ -90,6 +90,8 @@ namespace SOM
             TbType.Text = o.WorkType;
             CbStatus.SelectedValue = o.Status;
             DpDeadline.SelectedDate = o.Deadline;
+            DpStart.SelectedDate = o.StartDate;
+            DpEnd.SelectedDate = o.EndDate;
             TbPrice.Text = o.Price > 0 ? o.Price.ToString("0.##", Loc.Culture) : "";
             TbDesc.Text = o.Description;
 
@@ -291,6 +293,8 @@ namespace SOM
             order.Description = TbDesc.Text.Trim();
             order.Price = price;
             order.Deadline = DpDeadline.SelectedDate.HasValue ? (DateTime?)DpDeadline.SelectedDate.Value.Date : null;
+            order.StartDate = DpStart.SelectedDate.HasValue ? (DateTime?)DpStart.SelectedDate.Value.Date : null;
+            order.EndDate = DpEnd.SelectedDate.HasValue ? (DateTime?)DpEnd.SelectedDate.Value.Date : null;
             order.Status = (OrderStatus)CbStatus.SelectedValue;
             order.Links = new List<string>(links);
 

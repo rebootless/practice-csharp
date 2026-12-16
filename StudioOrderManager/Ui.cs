@@ -31,6 +31,7 @@ namespace SOM
         public string Deadline { get; set; }
         public DateTime DeadlineSort { get; set; }
         public string Status { get; set; }
+        public string StatusCode { get; set; }
         public string Price { get; set; }
         public decimal PriceNum { get; set; }
         public string Paid { get; set; }
@@ -52,6 +53,7 @@ namespace SOM
                 Deadline = o.Deadline.HasValue ? o.Deadline.Value.ToString("d", Loc.Culture) : "",
                 DeadlineSort = o.Deadline ?? DateTime.MaxValue,
                 Status = Loc.Status(o.Status),
+                StatusCode = o.Status.ToString(),
                 Price = Money.Fmt(o.Price),
                 PriceNum = o.Price,
                 Paid = Money.Fmt(paid),
@@ -95,32 +97,79 @@ namespace SOM
             if (withClient) dg.Columns.Add(Col("Client", "Client", null, 1.2));
             dg.Columns.Add(Col("WorkType", "WorkType", null, 1));
             dg.Columns.Add(Col("Deadline", "Deadline", "DeadlineSort"));
-            dg.Columns.Add(Col("Status", "Status"));
+            dg.Columns.Add(StatusCol());
             dg.Columns.Add(Col("Price", "Price", "PriceNum", 0, true));
             dg.Columns.Add(Col("Paid", "Paid", null, 0, true));
             dg.Columns.Add(Col("Remaining", "Remaining", "RemainingNum", 0, true));
         }
 
-        public static Border Card(string title, string value, Brush valueBrush = null)
+        public static Brush B(string key) { return Theme.B(key); }
+
+        /// <summary>Material icon (24x24 path) as a Path; fill follows the given brush resource (default: text colour).</summary>
+        public static System.Windows.Shapes.Path Icon(string key, double size = 18, string brushKey = "TextBrush")
         {
-            var sp = new StackPanel();
-            sp.Children.Add(new TextBlock { Text = title, Foreground = Brushes.Gray });
-            sp.Children.Add(new TextBlock
+            var p = new System.Windows.Shapes.Path
             {
-                Text = value, FontSize = 20, FontWeight = FontWeights.SemiBold,
-                Foreground = valueBrush ?? SystemColors.ControlTextBrush
+                Data = Theme.G(key),
+                Width = size,
+                Height = size,
+                Stretch = Stretch.Uniform,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            p.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, brushKey);
+            return p;
+        }
+
+        /// <summary>Version as shown everywhere: always four numbers, e.g. 1.0.1.0</summary>
+        public static string Version
+        {
+            get { return System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(4); }
+        }
+
+        public static DataGridTemplateColumn StatusCol()
+        {
+            return new DataGridTemplateColumn
+            {
+                Header = Loc.T("Status"),
+                CellTemplate = (DataTemplate)Application.Current.FindResource("StatusChipTemplate"),
+                SortMemberPath = "Status",
+                Width = DataGridLength.Auto
+            };
+        }
+
+        public static Border Card(string title, string value, Brush valueBrush = null, string iconKey = null)
+        {
+            var text = new StackPanel();
+            text.Children.Add(new TextBlock { Text = title, Foreground = B("MutedBrush"), FontSize = 12 });
+            text.Children.Add(new TextBlock
+            {
+                Text = value, FontSize = 22, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 4, 0, 0),
+                Foreground = valueBrush ?? B("TextBrush")
             });
+            var dock = new DockPanel();
+            if (iconKey != null)
+            {
+                var badge = new Border
+                {
+                    Width = 38, Height = 38, CornerRadius = new CornerRadius(19), Margin = new Thickness(14, 0, 0, 0),
+                    Background = B("AccentSoftBrush"), VerticalAlignment = VerticalAlignment.Top,
+                    Child = Icon(iconKey, 20, "AccentFgBrush")
+                };
+                DockPanel.SetDock(badge, Dock.Right);
+                dock.Children.Add(badge);
+            }
+            dock.Children.Add(text);
             return new Border
             {
-                Child = sp, Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 8, 8),
-                MinWidth = 150, BorderThickness = new Thickness(1), BorderBrush = Brushes.LightGray,
-                Background = SystemColors.WindowBrush
+                Child = dock, Padding = new Thickness(16, 12, 16, 12), Margin = new Thickness(0, 0, 12, 12),
+                MinWidth = 190, BorderThickness = new Thickness(1), BorderBrush = B("LineBrush"),
+                Background = B("SurfaceBrush"), CornerRadius = new CornerRadius(10)
             };
         }
 
         public static Brush ProfitBrush(decimal v)
         {
-            return v < 0 ? Brushes.Firebrick : Brushes.SeaGreen;
+            return B(v < 0 ? "DangerBrush" : "SuccessBrush");
         }
 
         public static void OpenFile(string path)

@@ -10,25 +10,25 @@
         </Grid.ColumnDefinitions>
         <DockPanel Grid.Column="0">
             <WrapPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
-                <Button Style="{StaticResource Btn}" x:Name="BtnNew" Click="NewTable_Click" Margin="0,0,6,4"/>
-                <Button Style="{StaticResource Btn}" x:Name="BtnRename" Click="RenameTable_Click" Margin="0,0,6,4"/>
-                <Button Style="{StaticResource Btn}" x:Name="BtnDelTable" Click="DeleteTable_Click" Margin="0,0,6,4"/>
+                <Button Style="{StaticResource BtnPrimary}" som:Icons.Data="{StaticResource IconTablePlus}" x:Name="BtnNew" Click="NewTable_Click" Margin="0,0,6,4"/>
+                <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconRenameBox}" x:Name="BtnRename" Click="RenameTable_Click" Margin="0,0,6,4"/>
+                <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconDelete}" x:Name="BtnDelTable" Click="DeleteTable_Click" Margin="0,0,6,4"/>
             </WrapPanel>
             <ListBox x:Name="Lb" DisplayMemberPath="Name" SelectionChanged="Lb_SelectionChanged"/>
         </DockPanel>
         <DockPanel Grid.Column="2" x:Name="Right">
             <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                <Button Style="{StaticResource Btn}" x:Name="BtnAddRow" Click="AddRow_Click" Margin="0,0,6,4"/>
-                <Button Style="{StaticResource Btn}" x:Name="BtnDelRow" Click="DelRow_Click" Margin="0,0,6,4"/>
-                <Button Style="{StaticResource Btn}" x:Name="BtnAddCol" Click="AddCol_Click" Margin="0,0,6,4"/>
-                <Button Style="{StaticResource Btn}" x:Name="BtnRenCol" Click="RenCol_Click" Margin="0,0,6,4"/>
-                <Button Style="{StaticResource Btn}" x:Name="BtnDelCol" Click="DelCol_Click" Margin="0,0,6,4"/>
-                <Button Style="{StaticResource Btn}" x:Name="BtnCsv" Click="Csv_Click" Margin="0,0,6,4"/>
+                <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconTableRowPlusAfter}" x:Name="BtnAddRow" Click="AddRow_Click" Margin="0,0,6,4"/>
+                <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconTableRowRemove}" x:Name="BtnDelRow" Click="DelRow_Click" Margin="0,0,6,4"/>
+                <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconTableColumnPlusAfter}" x:Name="BtnAddCol" Click="AddCol_Click" Margin="0,0,6,4"/>
+                <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconRenameBox}" x:Name="BtnRenCol" Click="RenCol_Click" Margin="0,0,6,4"/>
+                <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconTableColumnRemove}" x:Name="BtnDelCol" Click="DelCol_Click" Margin="0,0,6,4"/>
+                <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconDownload}" x:Name="BtnCsv" Click="Csv_Click" Margin="0,0,6,4"/>
             </WrapPanel>
-            <TextBlock x:Name="TxtHint" DockPanel.Dock="Bottom" Margin="0,6,0,0" Foreground="Gray"/>
+            <TextBlock x:Name="TxtHint" DockPanel.Dock="Bottom" Margin="0,6,0,0" Foreground="{DynamicResource MutedBrush}"/>
             <DataGrid x:Name="Dg" Style="{StaticResource Grid}" IsReadOnly="False" CanUserReorderColumns="False"
                       CanUserSortColumns="False" SelectionUnit="Cell" CellEditEnding="Dg_Edited"/>
         </DockPanel>
-        <TextBlock x:Name="TxtNone" Grid.Column="2" Foreground="Gray" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <TextBlock x:Name="TxtNone" Grid.Column="2" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
     </Grid>
 </UserControl>

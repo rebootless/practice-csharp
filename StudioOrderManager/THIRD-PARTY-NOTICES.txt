@@ -1,0 +1,7 @@
+SOM - Studio Order Manager uses the following third-party assets:
+
+1. Material Design Icons (Pictogrammers) - icon paths embedded in Icons.xaml.
+   License: Apache 2.0 (see Licenses\MaterialDesignIcons-LICENSE.txt). https://pictogrammers.com
+
+2. Roboto font (Regular, Bold) - embedded in the application (Fonts\).
+   License: Apache 2.0 (see Licenses\Roboto-LICENSE-Apache-2.0.txt). https://github.com/googlefonts/roboto

@@ -11,15 +11,9 @@ namespace SOM
     {
         DateTime month;   // first day of the shown month
 
-        static readonly Brush Red = new SolidColorBrush(Color.FromRgb(0xFF, 0xD6, 0xD6));
-        static readonly Brush Orange = new SolidColorBrush(Color.FromRgb(0xFF, 0xE2, 0xB8));
-        static readonly Brush Yellow = new SolidColorBrush(Color.FromRgb(0xFF, 0xF7, 0xC2));
-
         public CalendarPage()
         {
             InitializeComponent();
-            BtnPrev.Content = "<";
-            BtnNext.Content = ">";
             BtnToday.Content = Loc.T("Today");
             LgOverdue.Text = Loc.T("Overdue");
             LgToday.Text = Loc.T("DueToday");
@@ -54,20 +48,20 @@ namespace SOM
             for (int cell = 0; cell < weeks * 7; cell++)
             {
                 int day = cell - offset + 1;
-                var border = new Border { BorderBrush = Brushes.LightGray, BorderThickness = new Thickness(0.5) };
+                var border = new Border { BorderBrush = Ui.B("LineBrush"), BorderThickness = new Thickness(0.5), Background = Ui.B("SurfaceBrush") };
                 if (day < 1 || day > count)
                 {
-                    border.Background = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF4));
+                    border.Background = Ui.B("Surface2Brush");
                     Days.Children.Add(border);
                     continue;
                 }
                 var date = new DateTime(month.Year, month.Month, day);
                 var stack = new StackPanel { Margin = new Thickness(3) };
-                var num = new TextBlock { Text = day.ToString(), FontWeight = date == today ? FontWeights.Bold : FontWeights.Normal, Foreground = Brushes.Gray };
+                var num = new TextBlock { Text = day.ToString(), FontWeight = date == today ? FontWeights.Bold : FontWeights.Normal, Foreground = Ui.B("MutedBrush") };
                 stack.Children.Add(num);
                 if (date == today)
                 {
-                    border.BorderBrush = SystemColors.HighlightBrush;
+                    border.BorderBrush = Ui.B("AccentBrush");
                     border.BorderThickness = new Thickness(2);
                 }
 
@@ -78,26 +72,27 @@ namespace SOM
                     if (shown >= 3) break;
                     shown++;
                     var st = Logic.StateOf(o, today);
-                    var tb = new TextBlock
+                    var label = new TextBlock { Text = o.Title, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 12 };
+                    var tb = new Border
                     {
-                        Text = o.Title,
-                        TextTrimming = TextTrimming.CharacterEllipsis,
-                        Margin = new Thickness(0, 1, 0, 0),
-                        Padding = new Thickness(3, 1, 3, 1),
+                        Child = label,
+                        CornerRadius = new CornerRadius(4),
+                        Margin = new Thickness(0, 2, 0, 0),
+                        Padding = new Thickness(5, 2, 5, 2),
                         Cursor = Cursors.Hand,
                         ToolTip = o.Title + "\n" + Logic.ClientName(o.ClientId) + "\n" + Loc.Status(o.Status)
                     };
-                    if (st == DeadlineState.Overdue) tb.Background = Red;
-                    else if (st == DeadlineState.Today) tb.Background = Orange;
-                    else if (st == DeadlineState.Soon) tb.Background = Yellow;
-                    else if (!Logic.IsActive(o)) { tb.Foreground = Brushes.Gray; tb.TextDecorations = TextDecorations.Strikethrough; }
-                    else tb.Background = new SolidColorBrush(Color.FromRgb(0xE6, 0xEF, 0xFA));
+                    if (st == DeadlineState.Overdue) tb.Background = Ui.B("OverdueBgBrush");
+                    else if (st == DeadlineState.Today) tb.Background = Ui.B("TodayBgBrush");
+                    else if (st == DeadlineState.Soon) tb.Background = Ui.B("SoonBgBrush");
+                    else if (!Logic.IsActive(o)) { label.Foreground = Ui.B("MutedBrush"); label.TextDecorations = TextDecorations.Strikethrough; }
+                    else tb.Background = Ui.B("AccentSoftBrush");
                     string id = o.Id;
                     tb.MouseLeftButtonUp += (s, e) => { if (OrderWindow.Edit(Ui.Owner, id)) MainWindow.Instance.RefreshPage(); };
                     stack.Children.Add(tb);
                 }
                 if (dayOrders.Count > shown)
-                    stack.Children.Add(new TextBlock { Text = "+" + (dayOrders.Count - shown), Foreground = Brushes.Gray, Margin = new Thickness(3, 1, 0, 0) });
+                    stack.Children.Add(new TextBlock { Text = "+" + (dayOrders.Count - shown), Foreground = Ui.B("MutedBrush"), Margin = new Thickness(3, 1, 0, 0) });
 
                 border.Child = stack;
                 Days.Children.Add(border);

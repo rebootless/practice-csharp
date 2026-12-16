@@ -3,11 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:som="clr-namespace:SOM"
         Title="{som:Tr OrderCard}" Width="960" Height="720" MinWidth="800" MinHeight="600"
-        ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+        Style="{StaticResource AppWindow}" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
     <DockPanel Margin="14">
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Style="{StaticResource Btn}" x:Name="BtnOk" IsDefault="True" MinWidth="90" Click="Ok_Click"/>
-            <Button Style="{StaticResource Btn}" x:Name="BtnCancel" IsCancel="True" MinWidth="90" Margin="0"/>
+            <Button Style="{StaticResource BtnPrimary}" som:Icons.Data="{StaticResource IconCheck}" x:Name="BtnOk" IsDefault="True" MinWidth="90" Click="Ok_Click"/>
+            <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconClose}" x:Name="BtnCancel" IsCancel="True" MinWidth="90" Margin="0"/>
         </StackPanel>
         <Grid>
             <Grid.ColumnDefinitions>
@@ -37,7 +37,22 @@
                         </StackPanel>
                         <StackPanel Grid.Column="2">
                             <TextBlock Text="{som:Tr Deadline}" Style="{StaticResource Lbl}"/>
-                            <DatePicker x:Name="DpDeadline"/>
+                            <som:DateBox x:Name="DpDeadline"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="{som:Tr StartDate}" Style="{StaticResource Lbl}"/>
+                            <som:DateBox x:Name="DpStart"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="{som:Tr EndDate}" Style="{StaticResource Lbl}"/>
+                            <som:DateBox x:Name="DpEnd"/>
                         </StackPanel>
                     </Grid>
                     <TextBlock x:Name="LblPrice" Style="{StaticResource Lbl}"/>
@@ -49,9 +64,9 @@
                     <ListBox x:Name="LbLinks" Height="80" MouseDoubleClick="OpenLink_Click"/>
                     <DockPanel Margin="0,6,0,0">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Style="{StaticResource Btn}" x:Name="BtnAddLink" Click="AddLink_Click" Margin="6,0,6,0"/>
-                            <Button Style="{StaticResource Btn}" x:Name="BtnOpenLink" Click="OpenLink_Click"/>
-                            <Button Style="{StaticResource Btn}" x:Name="BtnRemoveLink" Click="RemoveLink_Click" Margin="0"/>
+                            <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconPlus}" x:Name="BtnAddLink" Click="AddLink_Click" Margin="6,0,6,0"/>
+                            <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconOpenInNew}" x:Name="BtnOpenLink" Click="OpenLink_Click"/>
+                            <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconClose}" x:Name="BtnRemoveLink" Click="RemoveLink_Click" Margin="0"/>
                         </StackPanel>
                         <TextBox x:Name="TbLink" KeyDown="TbLink_KeyDown"/>
                     </DockPanel>
@@ -62,23 +77,23 @@
             <DockPanel Grid.Column="2">
                 <StackPanel DockPanel.Dock="Top">
                     <TextBlock Text="{som:Tr Payments}" Style="{StaticResource Head}" Margin="0,0,0,6"/>
-                    <Border Padding="8" Background="#FFF4F4F4" BorderBrush="LightGray" BorderThickness="1">
+                    <Border Padding="10" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8">
                         <TextBlock x:Name="TxtSummary" FontSize="14" TextWrapping="Wrap"/>
                     </Border>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,6,0,6">
-                    <Button Style="{StaticResource Btn}" x:Name="BtnAddPay" Click="AddPay_Click"/>
-                    <Button Style="{StaticResource Btn}" x:Name="BtnEditPay" Click="EditPay_Click"/>
-                    <Button Style="{StaticResource Btn}" x:Name="BtnDelPay" Click="DelPay_Click"/>
+                    <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconCashPlus}" x:Name="BtnAddPay" Click="AddPay_Click"/>
+                    <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconPencil}" x:Name="BtnEditPay" Click="EditPay_Click"/>
+                    <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconDelete}" x:Name="BtnDelPay" Click="DelPay_Click"/>
                 </StackPanel>
                 <DataGrid x:Name="DgPay" DockPanel.Dock="Top" Height="150" Style="{StaticResource Grid}" MouseDoubleClick="EditPay_Click"/>
 
                 <TextBlock DockPanel.Dock="Top" Text="{som:Tr AttachedFiles}" Style="{StaticResource Head}"/>
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
                     <ComboBox x:Name="CbCat" Width="130" Margin="0,0,6,0" DisplayMemberPath="Text" SelectedValuePath="Value"/>
-                    <Button Style="{StaticResource Btn}" x:Name="BtnAddFile" Click="AddFile_Click"/>
-                    <Button Style="{StaticResource Btn}" x:Name="BtnOpenFile" Click="OpenFile_Click"/>
-                    <Button Style="{StaticResource Btn}" x:Name="BtnRemoveFile" Click="RemoveFile_Click"/>
+                    <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconFilePlus}" x:Name="BtnAddFile" Click="AddFile_Click"/>
+                    <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconOpenInNew}" x:Name="BtnOpenFile" Click="OpenFile_Click"/>
+                    <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconDelete}" x:Name="BtnRemoveFile" Click="RemoveFile_Click"/>
                 </StackPanel>
                 <ListBox x:Name="LbFiles" DisplayMemberPath="Text" MouseDoubleClick="OpenFile_Click"/>
             </DockPanel>

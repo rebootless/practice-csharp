@@ -3,12 +3,12 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:som="clr-namespace:SOM"
         Title="{som:Tr FinanceEntry}" Width="400" SizeToContent="Height" ResizeMode="NoResize"
-        ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+        Style="{StaticResource AppWindow}" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
     <StackPanel Margin="16">
         <TextBlock Text="{som:Tr Type}" Style="{StaticResource Lbl}" Margin="0,0,0,2"/>
         <ComboBox x:Name="CbKind" DisplayMemberPath="Text" SelectedValuePath="Value"/>
         <TextBlock Text="{som:Tr Date}" Style="{StaticResource Lbl}"/>
-        <DatePicker x:Name="DpDate"/>
+        <som:DateBox x:Name="DpDate"/>
         <TextBlock Text="{som:Tr Amount}" Style="{StaticResource Lbl}"/>
         <TextBox x:Name="TbAmount"/>
         <TextBlock Text="{som:Tr Order}" Style="{StaticResource Lbl}"/>
@@ -16,8 +16,8 @@
         <TextBlock Text="{som:Tr Note}" Style="{StaticResource Lbl}"/>
         <TextBox x:Name="TbNote"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-            <Button Style="{StaticResource Btn}" Content="OK" IsDefault="True" MinWidth="80" Click="Ok_Click"/>
-            <Button Style="{StaticResource Btn}" x:Name="BtnCancel" IsCancel="True" MinWidth="80" Margin="0"/>
+            <Button Style="{StaticResource BtnPrimary}" som:Icons.Data="{StaticResource IconCheck}" Content="OK" IsDefault="True" MinWidth="80" Click="Ok_Click"/>
+            <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconClose}" x:Name="BtnCancel" IsCancel="True" MinWidth="80" Margin="0"/>
         </StackPanel>
     </StackPanel>
 </Window>

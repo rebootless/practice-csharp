@@ -16,6 +16,8 @@
     <Deterministic>true</Deterministic>
     <LangVersion>7.3</LangVersion>
     <Prefer32Bit>false</Prefer32Bit>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -103,6 +105,10 @@
     <Compile Include="GalleryPage.xaml.cs">
       <DependentUpon>GalleryPage.xaml</DependentUpon>
     </Compile>
+    <Page Include="Icons.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild</Generator>
       <SubType>Designer</SubType>
@@ -145,6 +151,10 @@
     <Compile Include="SettingsPage.xaml.cs">
       <DependentUpon>SettingsPage.xaml</DependentUpon>
     </Compile>
+    <Page Include="Styles.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="TablesPage.xaml">
       <Generator>MSBuild</Generator>
       <SubType>Designer</SubType>
@@ -152,21 +162,36 @@
     <Compile Include="TablesPage.xaml.cs">
       <DependentUpon>TablesPage.xaml</DependentUpon>
     </Compile>
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="Core\Strings.cs" />
-    <Compile Include="Core\Loc.cs" />
-    <Compile Include="Core\Logic.cs" />
-    <Compile Include="Core\Models.cs" />
-    <Compile Include="Core\Store.cs" />
+    <Page Include="Themes\Dark.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Themes\Light.xaml">
+      <Generator>MSBuild</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Compile Include="Ui.cs" />
     <Compile Include="Dialogs.cs" />
     <Compile Include="BarChart.cs" />
     <Compile Include="TrExtension.cs" />
+    <Compile Include="Icons.cs" />
+    <Compile Include="Theme.cs" />
+    <Compile Include="DateBox.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Core\*.cs" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="App.config" />
+    <Resource Include="Fonts\Roboto-Bold.ttf" />
+    <Resource Include="Fonts\Roboto-Regular.ttf" />
+    <Resource Include="icon.png" />
+    <Resource Include="icon.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.manifest" />
+    <None Include="README.md" />
+    <None Include="THIRD-PARTY-NOTICES.txt" />
+    <None Include="Licenses\MaterialDesignIcons-LICENSE.txt" />
+    <None Include="Licenses\Roboto-LICENSE-Apache-2.0.txt" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

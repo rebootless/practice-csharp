@@ -9,9 +9,12 @@
             <TextBlock Text="{som:Tr Language}" Style="{StaticResource Lbl}"/>
             <ComboBox x:Name="CbLang" Width="260" HorizontalAlignment="Left" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Lang_Changed"/>
 
+            <TextBlock Text="{som:Tr Theme}" Style="{StaticResource Lbl}"/>
+            <ComboBox x:Name="CbTheme" Width="260" HorizontalAlignment="Left" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Theme_Changed"/>
+
             <TextBlock Text="{som:Tr Currency}" Style="{StaticResource Lbl}"/>
             <ComboBox x:Name="CbCur" Width="260" HorizontalAlignment="Left" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Cur_Changed"/>
-            <TextBlock Text="{som:Tr CurrencyNote}" Foreground="Gray" TextWrapping="Wrap" Margin="0,2,0,0"/>
+            <TextBlock Text="{som:Tr CurrencyNote}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
 
             <TextBlock Text="{som:Tr ReminderDays}" Style="{StaticResource Lbl}"/>
             <ComboBox x:Name="CbDays" Width="260" HorizontalAlignment="Left" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Days_Changed"/>
@@ -19,11 +22,11 @@
             <TextBlock Text="{som:Tr DataFolder}" Style="{StaticResource Head}" Margin="0,22,0,4"/>
             <TextBox x:Name="TbPath" IsReadOnly="True"/>
             <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                <Button Style="{StaticResource Btn}" x:Name="BtnFolder" Click="Folder_Click"/>
+                <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconFolderOpen}" x:Name="BtnFolder" Click="Folder_Click"/>
             </StackPanel>
-            <TextBlock Text="{som:Tr DataNote}" Foreground="Gray" TextWrapping="Wrap" Margin="0,6,0,0"/>
+            <TextBlock Text="{som:Tr DataNote}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
 
-            <TextBlock x:Name="TxtAbout" Foreground="Gray" Margin="0,26,0,0"/>
+            <TextBlock x:Name="TxtAbout" Foreground="{DynamicResource MutedBrush}" Margin="0,26,0,0"/>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

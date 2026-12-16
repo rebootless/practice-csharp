@@ -23,11 +23,13 @@ namespace SOM
             var year = Logic.TotalsFor(today.Year, null);
 
             Cards.Children.Add(Ui.Card(Loc.T("ActiveOrders"), active.Count.ToString()));
-            Cards.Children.Add(Ui.Card(Loc.T("Overdue"), overdue.ToString(), overdue > 0 ? System.Windows.Media.Brushes.Firebrick : null));
+            Cards.Children.Add(Ui.Card(Loc.T("Overdue"), overdue.ToString(), overdue > 0 ? Ui.B("DangerBrush") : null));
             Cards.Children.Add(Ui.Card(Loc.T("DueSoon"), soon.ToString()));
             Cards.Children.Add(Ui.Card(Loc.T("Outstanding"), Money.Fmt(unpaid)));
             Cards.Children.Add(Ui.Card(Loc.T("MonthReceived"), Money.Fmt(month.Received)));
             Cards.Children.Add(Ui.Card(Loc.T("MonthProfit"), Money.Fmt(month.Profit), Ui.ProfitBrush(month.Profit)));
+            var all = Logic.TotalsAll();
+            Cards.Children.Add(Ui.Card(Loc.T("TotalProfit"), Money.Fmt(all.Profit), Ui.ProfitBrush(all.Profit)));
             Cards.Children.Add(Ui.Card(Loc.T("YearProfit"), Money.Fmt(year.Profit), Ui.ProfitBrush(year.Profit)));
 
             DgUpcoming.Columns.Add(Ui.Col("Deadline", "Deadline", "DeadlineSort"));

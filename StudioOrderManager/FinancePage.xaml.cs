@@ -54,6 +54,8 @@ namespace SOM
             TabJournal.Header = Loc.T("Journal");
             LblYear.Text = Loc.T("Year") + ":";
             LblMonth.Text = Loc.T("Month") + ":";
+            LblDay.Text = Loc.T("Day") + ":";
+            HdAll.Text = Loc.T("AllTime");
             HdChart1.Text = Loc.T("ChartIncomeExpenses");
             HdChart2.Text = Loc.T("ChartProfit");
             HdTable.Text = Loc.T("ByMonth");
@@ -74,6 +76,8 @@ namespace SOM
             for (int m = 1; m <= 12; m++) months.Add(new Opt(Cap(Loc.Culture.DateTimeFormat.GetMonthName(m)), m));
             CbMonth.ItemsSource = months;
             CbMonth.SelectedValue = DateTime.Today.Month;
+            FillDays(DateTime.Today.Year, DateTime.Today.Month);
+            CbDay.SelectedValue = 0;
 
             DgMonths.Columns.Add(Ui.Col("Month", "Month"));
             DgMonths.Columns.Add(Ui.Col("Kind_Income", "Income", null, 1, true));
@@ -103,7 +107,7 @@ namespace SOM
             DgJournal.Columns.Add(Ui.Col("Note", "Note", null, 1.5));
             var rs = new Style(typeof(DataGridRow));
             var tr = new DataTrigger { Binding = new System.Windows.Data.Binding("Kind"), Value = "Expense" };
-            tr.Setters.Add(new Setter(Control.ForegroundProperty, Brushes.Firebrick));
+            tr.Setters.Add(new Setter(Control.ForegroundProperty, Ui.B("DangerBrush")));
             rs.Triggers.Add(tr);
             DgJournal.RowStyle = rs;
 
@@ -123,7 +127,27 @@ namespace SOM
 
         // ---------- overview ----------
 
-        void Period_Changed(object sender, SelectionChangedEventArgs e) { RefreshOverview(); }
+        void FillDays(int year, int month)
+        {
+            var days = new List<Opt> { new Opt(Loc.T("WholeMonth"), 0) };
+            if (month > 0)
+                for (int d = 1; d <= DateTime.DaysInMonth(year, month); d++) days.Add(new Opt(d.ToString(), d));
+            object keep = CbDay.SelectedValue;
+            CbDay.ItemsSource = days;
+            CbDay.SelectedValue = (keep is int && days.Any(o => (int)o.Value == (int)keep)) ? keep : 0;
+            CbDay.IsEnabled = month > 0;
+        }
+
+        void Period_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (!ready) return;
+            if (ReferenceEquals(sender, CbYear) || ReferenceEquals(sender, CbMonth))
+            {
+                if (CbYear.SelectedItem != null && CbMonth.SelectedValue != null)
+                    FillDays((int)CbYear.SelectedItem, (int)CbMonth.SelectedValue);
+            }
+            RefreshOverview();
+        }
 
         void AddTotals(Panel panel, Totals t)
         {
@@ -141,6 +165,27 @@ namespace SOM
 
             CardsMonth.Children.Clear();
             CardsYear.Children.Clear();
+            CardsAll.Children.Clear();
+            CardsDay.Children.Clear();
+            var allT = Logic.TotalsAll();
+            CardsAll.Children.Add(Ui.Card(Loc.T("TotalProfit"), Money.Fmt(allT.Profit), Ui.ProfitBrush(allT.Profit)));
+            CardsAll.Children.Add(Ui.Card(Loc.Kind(EntryKind.Income), Money.Fmt(allT.Income)));
+            CardsAll.Children.Add(Ui.Card(Loc.Kind(EntryKind.Prepayment), Money.Fmt(allT.Prepayments)));
+            CardsAll.Children.Add(Ui.Card(Loc.Kind(EntryKind.Expense), Money.Fmt(allT.Expenses)));
+            object dv = CbDay.SelectedValue;
+            int day = dv is int ? (int)dv : 0;
+            if (month == 0 || day == 0)
+            {
+                HdDay.Visibility = Visibility.Collapsed;
+                CardsDay.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                HdDay.Visibility = Visibility.Visible;
+                CardsDay.Visibility = Visibility.Visible;
+                HdDay.Text = new DateTime(year, month, day).ToString("D", Loc.Culture);
+                AddTotals(CardsDay, Logic.TotalsFor(year, month, day));
+            }
             if (month == 0)
             {
                 HdMonth.Visibility = Visibility.Collapsed;
@@ -182,13 +227,13 @@ namespace SOM
             }
             Chart1.SetData(labels, new List<ChartSeries>
             {
-                new ChartSeries { Name = Loc.Kind(EntryKind.Income), Color = Brushes.SeaGreen, Values = income },
-                new ChartSeries { Name = Loc.Kind(EntryKind.Prepayment), Color = Brushes.SteelBlue, Values = prepay },
-                new ChartSeries { Name = Loc.Kind(EntryKind.Expense), Color = Brushes.IndianRed, Values = expense }
+                new ChartSeries { Name = Loc.Kind(EntryKind.Income), Color = Ui.B("SuccessBrush"), Values = income },
+                new ChartSeries { Name = Loc.Kind(EntryKind.Prepayment), Color = Ui.B("AccentBrush"), Values = prepay },
+                new ChartSeries { Name = Loc.Kind(EntryKind.Expense), Color = Ui.B("DangerBrush"), Values = expense }
             });
             Chart2.SetData(labels, new List<ChartSeries>
             {
-                new ChartSeries { Name = Loc.T("Profit"), Color = Brushes.SeaGreen, NegativeColor = Brushes.IndianRed, Values = profit }
+                new ChartSeries { Name = Loc.T("Profit"), Color = Ui.B("SuccessBrush"), NegativeColor = Ui.B("DangerBrush"), Values = profit }
             });
             DgMonths.ItemsSource = rows;
 

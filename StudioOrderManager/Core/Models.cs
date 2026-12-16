@@ -23,6 +23,8 @@ namespace SOM
         [DataMember] public string WorkType { get; set; }
         [DataMember] public string Description { get; set; }
         [DataMember] public decimal Price { get; set; }
+        [DataMember] public DateTime? StartDate { get; set; }
+        [DataMember] public DateTime? EndDate { get; set; }
         [DataMember] public DateTime? Deadline { get; set; }
         [DataMember] public OrderStatus Status { get; set; }
         [DataMember] public List<string> Links { get; set; }
@@ -124,8 +126,9 @@ namespace SOM
         [DataMember] public string Language { get; set; }
         [DataMember] public string Currency { get; set; }
         [DataMember] public int ReminderDays { get; set; }
+        [DataMember] public string Theme { get; set; }   // "light" | "dark"
 
-        public AppSettings() { Language = "en"; Currency = "UAH"; ReminderDays = 3; }
+        public AppSettings() { Language = "en"; Currency = "UAH"; ReminderDays = 3; Theme = "light"; }
     }
 
     [DataContract]
@@ -157,6 +160,7 @@ namespace SOM
             if (Settings.ReminderDays < 0) Settings.ReminderDays = 3;
             if (string.IsNullOrEmpty(Settings.Language)) Settings.Language = "en";
             if (string.IsNullOrEmpty(Settings.Currency)) Settings.Currency = "UAH";
+            if (Settings.Theme != "dark") Settings.Theme = "light";
             foreach (var o in Orders)
             {
                 if (o.Links == null) o.Links = new List<string>();

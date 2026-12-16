@@ -66,7 +66,7 @@ namespace SOM
             for (int i = 0; i < current.Columns.Count; i++)
             {
                 Dg.Columns.Add(new DataGridTextColumn
-                {
+                { EditingElementStyle = (Style)Application.Current.FindResource("CellEditor"),
                     Header = current.Columns[i],
                     Binding = new Binding("[" + i + "]") { Mode = BindingMode.TwoWay },
                     Width = new DataGridLength(1, DataGridLengthUnitType.Star),

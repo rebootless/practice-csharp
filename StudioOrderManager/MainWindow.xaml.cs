@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -50,23 +51,41 @@ namespace SOM
             Ui.ApplyLang(this);
             building = true;
             Nav.Items.Clear();
-            foreach (var p in Pages)
-                Nav.Items.Add(new ListBoxItem { Content = Loc.T("Nav_" + p), Tag = p, Padding = new Thickness(12, 9, 12, 9), FontSize = 14 });
+            foreach (var p in Pages) Nav.Items.Add(MakeNavItem(p));
             building = false;
-            SearchLabel.Text = Loc.T("Search") + ":";
-            BtnLang.Content = Loc.Language == "en" ? "RU" : "EN";
-            BtnLang.ToolTip = Loc.T("SwitchLanguage");
+            SearchHint.Text = Loc.T("SearchHint");
+            SearchHint.Visibility = SearchBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            TxtVersion.Text = "v" + Ui.Version;
             BtnDismissAll.Content = Loc.T("DismissAll");
             NotifHeader.Text = Loc.T("Notifications");
             RefreshNotifications();
         }
 
-        void Lang_Click(object sender, RoutedEventArgs e)
-        {
-            Loc.Change(Loc.Language == "en" ? "ru" : "en");
-        }
-
         // ---------- navigation ----------
+
+        static readonly Dictionary<string, string> NavIcons = new Dictionary<string, string>
+        {
+            { "dashboard", "IconViewDashboard" }, { "orders", "IconClipboardText" }, { "calendar", "IconCalendarMonth" },
+            { "finance", "IconCashMultiple" }, { "clients", "IconAccountGroup" }, { "gallery", "IconImageMultiple" },
+            { "prices", "IconTagText" }, { "tables", "IconTable" }, { "settings", "IconCog" }
+        };
+
+        ListBoxItem MakeNavItem(string page)
+        {
+            var item = new ListBoxItem { Tag = page };
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            var icon = Ui.Icon(NavIcons[page], 20);
+            icon.Margin = new Thickness(0, 0, 14, 0);
+            // the icon follows the item's text colour (accent when selected)
+            icon.SetBinding(System.Windows.Shapes.Shape.FillProperty, new Binding("Foreground")
+            {
+                RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ListBoxItem), 1)
+            });
+            row.Children.Add(icon);
+            row.Children.Add(new TextBlock { Text = Loc.T("Nav_" + page), FontSize = 14, VerticalAlignment = VerticalAlignment.Center });
+            item.Content = row;
+            return item;
+        }
 
         void Nav_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -111,6 +130,7 @@ namespace SOM
 
         void Search_TextChanged(object sender, TextChangedEventArgs e)
         {
+            SearchHint.Visibility = SearchBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             if (building) return;
             string q = SearchBox.Text.Trim();
             var sp = Host.Content as SearchPage;
@@ -160,9 +180,9 @@ namespace SOM
 
                 string head;
                 Brush bg;
-                if (n.State == DeadlineState.Overdue) { head = Loc.F("Notif_Overdue", -n.Days); bg = new SolidColorBrush(Color.FromRgb(0xFF, 0xD6, 0xD6)); }
-                else if (n.State == DeadlineState.Today) { head = Loc.T("Notif_Today"); bg = new SolidColorBrush(Color.FromRgb(0xFF, 0xE2, 0xB8)); }
-                else { head = Loc.F("Notif_Soon", n.Days); bg = new SolidColorBrush(Color.FromRgb(0xFF, 0xF7, 0xC2)); }
+                if (n.State == DeadlineState.Overdue) { head = Loc.F("Notif_Overdue", -n.Days); bg = Ui.B("OverdueBgBrush"); }
+                else if (n.State == DeadlineState.Today) { head = Loc.T("Notif_Today"); bg = Ui.B("TodayBgBrush"); }
+                else { head = Loc.F("Notif_Soon", n.Days); bg = Ui.B("SoonBgBrush"); }
 
                 string client = Logic.ClientName(order.ClientId);
                 var text = new StackPanel();
@@ -173,13 +193,14 @@ namespace SOM
                     TextWrapping = TextWrapping.Wrap
                 });
 
-                var open = new Button { Content = Loc.T("Open"), Padding = new Thickness(8, 3, 8, 3), Margin = new Thickness(0, 0, 4, 0) };
+                var open = new Button { Content = Loc.T("Open"), Style = (Style)FindResource("Btn"), Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(0, 0, 6, 0) };
                 open.Click += (s, ev) =>
                 {
                     NotifPopup.IsOpen = false;
                     if (OrderWindow.Edit(this, note.OrderId)) RefreshPage();
                 };
-                var dismiss = new Button { Content = "×", ToolTip = Loc.T("Dismiss"), Padding = new Thickness(7, 3, 7, 3), Margin = new Thickness(0) };
+                var dismiss = new Button { ToolTip = Loc.T("Dismiss"), Style = (Style)FindResource("Btn"), Padding = new Thickness(7, 5, 7, 5), Margin = new Thickness(0) };
+                Icons.SetData(dismiss, Theme.G("IconClose"));
                 dismiss.Click += (s, ev) =>
                 {
                     Store.Data.Dismissed.Add(note.Key);
@@ -194,7 +215,7 @@ namespace SOM
                 dock.Children.Add(buttons);
                 dock.Children.Add(text);
 
-                NotifList.Children.Add(new Border { Child = dock, Background = bg, Padding = new Thickness(8, 6, 8, 6), Margin = new Thickness(0, 0, 0, 4) });
+                NotifList.Children.Add(new Border { Child = dock, Background = bg, CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 0, 0, 6) });
             }
         }
 

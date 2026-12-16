@@ -53,7 +53,7 @@ namespace SOM
             A(d, "Currency", "Currency", "Валюта");
             A(d, "CurrencyNote", "Only the label changes; existing amounts are not converted.", "Меняется только обозначение; суммы не пересчитываются.");
             A(d, "DataFolder", "User data folder", "Папка пользовательских данных");
-            A(d, "DataNote", "All data and copied files are stored here. There are no automatic backups: copy this folder yourself if you need a copy.", "Здесь хранятся все данные и скопированные файлы. Резервных копий нет: при необходимости скопируйте эту папку вручную.");
+            A(d, "DataNote", "All data and copied files are stored here.", "Здесь хранятся все данные и скопированные файлы.");
             A(d, "Date", "Date", "Дата");
             A(d, "DaysBefore", "{0} day(s) before the deadline", "За {0} дн. до дедлайна");
             A(d, "Deadline", "Deadline", "Дедлайн");
@@ -79,7 +79,7 @@ namespace SOM
             A(d, "GalleryFooter", "Files: {0}. Drag files here to add them.", "Файлов: {0}. Перетащите файлы сюда, чтобы добавить.");
             A(d, "Journal", "Journal", "Журнал");
             A(d, "JournalFooter", "Records: {0} · Income: {1} · Prepayments: {2} · Expenses: {3} · Profit: {4}", "Записей: {0} · Доходы: {1} · Предоплаты: {2} · Расходы: {3} · Прибыль: {4}");
-            A(d, "Language", "Language", "Язык");
+            A(d, "Language", "Choose language", "Выберите язык");
             A(d, "LastColumn", "A table needs at least one column.", "В таблице должен остаться хотя бы один столбец.");
             A(d, "Links", "Links", "Ссылки");
             A(d, "LoadError", "The data file could not be read. It was set aside under this name and the app started with empty data:", "Не удалось прочитать файл данных. Он сохранён под другим именем, приложение запущено с пустыми данными:");
@@ -141,6 +141,12 @@ namespace SOM
             A(d, "TablesHint", "Click a cell to edit. Changes are saved automatically.", "Нажмите на ячейку для правки. Изменения сохраняются автоматически.");
             A(d, "Title", "Title", "Название");
             A(d, "Today", "Today", "Сегодня");
+            A(d, "TotalProfit", "Total profit (all time)", "Общая прибыль (за всё время)");
+            A(d, "AllTime", "All time", "За всё время");
+            A(d, "Day", "Day", "День");
+            A(d, "WholeMonth", "Whole month", "Весь месяц");
+            A(d, "StartDate", "Work start", "Начало работы");
+            A(d, "EndDate", "Work end", "Конец работы");
             A(d, "TopClients", "Top clients by payments", "Топ клиентов по оплатам");
             A(d, "TotalOrders", "Total orders", "Всего заказов");
             A(d, "Type", "Type", "Тип");
@@ -183,6 +189,11 @@ namespace SOM
             A(d, "Hit_finance", "Finance", "Финансы");
             A(d, "Hit_price", "Price list", "Прайс-лист");
             A(d, "Hit_table", "Table", "Таблица");
+            A(d, "Theme", "Theme", "Тема");
+            A(d, "Theme_light", "Light", "Светлая");
+            A(d, "Theme_dark", "Dark", "Тёмная");
+            A(d, "SearchHint", "Search everywhere...", "Поиск по всему приложению...");
+            A(d, "Clear", "Clear", "Очистить");
         }
     }
 }

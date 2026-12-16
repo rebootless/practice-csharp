@@ -75,13 +75,27 @@ namespace SOM
         public static decimal Remaining(Order o) { return o.Price - Paid(o.Id); }
 
         /// <summary>month == null means the whole year. Profit is by payment date.</summary>
-        public static Totals TotalsFor(int year, int? month)
+        public static Totals TotalsFor(int year, int? month, int? day = null)
         {
             var t = new Totals();
             foreach (var e in D.Entries)
             {
                 if (e.Date.Year != year) continue;
                 if (month.HasValue && e.Date.Month != month.Value) continue;
+                if (day.HasValue && e.Date.Day != day.Value) continue;
+                if (e.Kind == EntryKind.Income) t.Income += e.Amount;
+                else if (e.Kind == EntryKind.Prepayment) t.Prepayments += e.Amount;
+                else t.Expenses += e.Amount;
+            }
+            return t;
+        }
+
+        /// <summary>All time.</summary>
+        public static Totals TotalsAll()
+        {
+            var t = new Totals();
+            foreach (var e in D.Entries)
+            {
                 if (e.Kind == EntryKind.Income) t.Income += e.Amount;
                 else if (e.Kind == EntryKind.Prepayment) t.Prepayments += e.Amount;
                 else t.Expenses += e.Amount;

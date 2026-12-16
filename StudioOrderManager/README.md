@@ -1,11 +1,11 @@
 # SOM - Studio Order Manager
 
-Desktop order manager for a creative studio. C# / WPF, .NET Framework 4.8. Windows 7 SP1 - 11. UI languages: EN (default) / RU.
+Version 1.0.1.0. Desktop order manager for a creative studio. C# / WPF, .NET Framework 4.8. Windows 7 SP1 - 11. UI languages: EN (default) / RU.
 
 ## Build (Visual Studio 2019)
 1. Install the ".NET desktop development" workload (with the .NET Framework 4.8 targeting pack).
 2. Open `StudioOrderManager.sln`, choose **Release**, Build -> Build Solution.
-3. Result: `bin\Release\SOM.exe` (+ `SOM.exe.config`). No installer, no extra DLLs: copy the two files anywhere.
+3. Result: `bin\Release\SOM.exe`. No installer, no extra DLLs: copy the single SOM.exe anywhere.
 4. Windows 7 needs .NET Framework 4.8 installed (Win 10/11 already have it).
 
 ## Data

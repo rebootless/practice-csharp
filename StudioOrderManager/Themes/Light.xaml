@@ -1,0 +1,51 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Light theme: brushes only. All styles refer to them with DynamicResource. -->
+    <SolidColorBrush x:Key="BgBrush" Color="#FFF4F5F9"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="Surface2Brush" Color="#FFEEF0F6"/>
+    <SolidColorBrush x:Key="LineBrush" Color="#FFDDE1EA"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#FF1E2330"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#FF677088"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF3F5BD9"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF3550C4"/>
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#FF2C44A8"/>
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="AccentFgBrush" Color="#FF3F5BD9"/>
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#FFE3E8FD"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#FFD32F2F"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#FF2E7D32"/>
+    <SolidColorBrush x:Key="WarnBrush" Color="#FFED6C02"/>
+    <SolidColorBrush x:Key="InputBgBrush" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="OverdueBgBrush" Color="#FFFDE3E3"/>
+    <SolidColorBrush x:Key="TodayBgBrush" Color="#FFFDEBD3"/>
+    <SolidColorBrush x:Key="SoonBgBrush" Color="#FFFFF5CC"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#FFC5CAD6"/>
+    <SolidColorBrush x:Key="SelectionBgBrush" Color="#FFE3E8FD"/>
+    <SolidColorBrush x:Key="ChipNeutralBgBrush" Color="#FFE8EAF0"/>
+    <SolidColorBrush x:Key="ChipNeutralFgBrush" Color="#FF4A5368"/>
+    <SolidColorBrush x:Key="ChipBlueBgBrush" Color="#FFDCE6FF"/>
+    <SolidColorBrush x:Key="ChipBlueFgBrush" Color="#FF2A4BB5"/>
+    <SolidColorBrush x:Key="ChipPurpleBgBrush" Color="#FFEBDDFB"/>
+    <SolidColorBrush x:Key="ChipPurpleFgBrush" Color="#FF6A3BB0"/>
+    <SolidColorBrush x:Key="ChipOrangeBgBrush" Color="#FFFFE8CC"/>
+    <SolidColorBrush x:Key="ChipOrangeFgBrush" Color="#FFB45309"/>
+    <SolidColorBrush x:Key="ChipGreenBgBrush" Color="#FFD9F2DD"/>
+    <SolidColorBrush x:Key="ChipGreenFgBrush" Color="#FF1F6B2D"/>
+    <SolidColorBrush x:Key="ChipRedBgBrush" Color="#FFFADADA"/>
+    <SolidColorBrush x:Key="ChipRedFgBrush" Color="#FFA32626"/>
+    <!-- system brush overrides so default template parts follow the theme -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#FF1E2330"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#FF1E2330"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.GrayTextBrushKey}" Color="#FF677088"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#FF3F5BD9"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#FFE3E8FD"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#FF1E2330"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlLightBrushKey}" Color="#FFEEF0F6"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlLightLightBrushKey}" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlDarkBrushKey}" Color="#FFDDE1EA"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlDarkDarkBrushKey}" Color="#FF677088"/>
+</ResourceDictionary>

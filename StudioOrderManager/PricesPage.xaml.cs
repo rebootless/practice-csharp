@@ -20,16 +20,16 @@ namespace SOM
             BtnCsv.Content = Loc.T("ExportCsv");
             TxtHint.Text = Loc.T("PricesHint") + "  (" + Money.Code + ")";
 
-            Dg.Columns.Add(new DataGridTextColumn { Header = Loc.T("Service"), Binding = new Binding("Name"), Width = new DataGridLength(2, DataGridLengthUnitType.Star) });
-            Dg.Columns.Add(new DataGridTextColumn { Header = Loc.T("Format"), Binding = new Binding("Format"), Width = new DataGridLength(1.5, DataGridLengthUnitType.Star) });
+            Dg.Columns.Add(new DataGridTextColumn { EditingElementStyle = (Style)Application.Current.FindResource("CellEditor"), Header = Loc.T("Service"), Binding = new Binding("Name"), Width = new DataGridLength(2, DataGridLengthUnitType.Star) });
+            Dg.Columns.Add(new DataGridTextColumn { EditingElementStyle = (Style)Application.Current.FindResource("CellEditor"), Header = Loc.T("Format"), Binding = new Binding("Format"), Width = new DataGridLength(1.5, DataGridLengthUnitType.Star) });
             var price = new DataGridTextColumn
-            {
+            { EditingElementStyle = (Style)Application.Current.FindResource("CellEditor"),
                 Header = Loc.T("Price") + ", " + Money.Code,
                 Binding = new Binding("Price") { StringFormat = "0.##" },
                 Width = new DataGridLength(1, DataGridLengthUnitType.Star)
             };
             Dg.Columns.Add(price);
-            Dg.Columns.Add(new DataGridTextColumn { Header = Loc.T("Note"), Binding = new Binding("Note"), Width = new DataGridLength(2, DataGridLengthUnitType.Star) });
+            Dg.Columns.Add(new DataGridTextColumn { EditingElementStyle = (Style)Application.Current.FindResource("CellEditor"), Header = Loc.T("Note"), Binding = new Binding("Note"), Width = new DataGridLength(2, DataGridLengthUnitType.Star) });
             Bind();
         }
 

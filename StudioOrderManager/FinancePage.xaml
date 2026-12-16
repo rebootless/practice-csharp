@@ -10,8 +10,15 @@
                         <TextBlock x:Name="LblYear" VerticalAlignment="Center" Margin="0,0,6,0"/>
                         <ComboBox x:Name="CbYear" Width="90" Margin="0,0,16,0" SelectionChanged="Period_Changed"/>
                         <TextBlock x:Name="LblMonth" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <ComboBox x:Name="CbMonth" Width="150" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Period_Changed"/>
+                        <ComboBox x:Name="CbMonth" Width="150" Margin="0,0,16,0" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Period_Changed"/>
+                        <TextBlock x:Name="LblDay" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox x:Name="CbDay" Width="130" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Period_Changed"/>
                     </StackPanel>
+
+                    <TextBlock x:Name="HdAll" Style="{StaticResource Head}"/>
+                    <WrapPanel x:Name="CardsAll"/>
+                    <TextBlock x:Name="HdDay" Style="{StaticResource Head}"/>
+                    <WrapPanel x:Name="CardsDay"/>
 
                     <TextBlock x:Name="HdMonth" Style="{StaticResource Head}"/>
                     <WrapPanel x:Name="CardsMonth"/>
@@ -52,12 +59,12 @@
                     <ComboBox x:Name="CbKind" Width="170" Margin="0,0,10,0" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Journal_Filter"/>
                     <TextBlock x:Name="LblSearch" VerticalAlignment="Center" Margin="0,0,6,0"/>
                     <TextBox x:Name="TbSearch" Width="200" Margin="0,0,16,0" VerticalContentAlignment="Center" TextChanged="Journal_Filter"/>
-                    <Button Style="{StaticResource Btn}" x:Name="BtnAdd" Click="Add_Click"/>
-                    <Button Style="{StaticResource Btn}" x:Name="BtnEdit" Click="Edit_Click"/>
-                    <Button Style="{StaticResource Btn}" x:Name="BtnDel" Click="Del_Click"/>
-                    <Button Style="{StaticResource Btn}" x:Name="BtnCsv" Click="Csv_Click"/>
+                    <Button Style="{StaticResource BtnPrimary}" som:Icons.Data="{StaticResource IconPlus}" x:Name="BtnAdd" Click="Add_Click"/>
+                    <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconPencil}" x:Name="BtnEdit" Click="Edit_Click"/>
+                    <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconDelete}" x:Name="BtnDel" Click="Del_Click"/>
+                    <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconDownload}" x:Name="BtnCsv" Click="Csv_Click"/>
                 </WrapPanel>
-                <TextBlock x:Name="TxtJournalFooter" DockPanel.Dock="Bottom" Margin="0,6,0,0" Foreground="Gray"/>
+                <TextBlock x:Name="TxtJournalFooter" DockPanel.Dock="Bottom" Margin="0,6,0,0" Foreground="{DynamicResource MutedBrush}"/>
                 <DataGrid x:Name="DgJournal" Style="{StaticResource Grid}" MouseDoubleClick="Edit_Click"/>
             </DockPanel>
         </TabItem>

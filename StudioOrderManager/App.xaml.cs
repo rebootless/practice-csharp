@@ -29,6 +29,7 @@ namespace SOM
 
             Store.Init();
             Loc.Set(Store.Data.Settings.Language, false);
+            Theme.Apply(Store.Data.Settings.Theme);
 
             var win = new MainWindow();
             MainWindow = win;

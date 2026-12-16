@@ -16,6 +16,9 @@ namespace SOM
             CbLang.ItemsSource = new List<Opt> { new Opt("English", "en"), new Opt("Русский", "ru") };
             CbLang.SelectedValue = Loc.Language;
 
+            CbTheme.ItemsSource = new List<Opt> { new Opt(Loc.T("Theme_light"), "light"), new Opt(Loc.T("Theme_dark"), "dark") };
+            CbTheme.SelectedValue = s.Theme;
+
             var cur = new List<Opt>();
             foreach (string code in Money.Codes) cur.Add(new Opt(code + " — " + Loc.T("Cur_" + code), code));
             CbCur.ItemsSource = cur;
@@ -28,7 +31,7 @@ namespace SOM
 
             TbPath.Text = Store.DataDir;
             BtnFolder.Content = Loc.T("OpenDataFolder");
-            TxtAbout.Text = "SOM - Studio Order Manager  v1.0";
+            TxtAbout.Text = "SOM - Studio Order Manager  v" + Ui.Version;
             ready = true;
         }
 
@@ -37,6 +40,17 @@ namespace SOM
             if (!ready || CbLang.SelectedValue == null) return;
             string lang = (string)CbLang.SelectedValue;
             if (lang != Loc.Language) Loc.Change(lang);   // the main window rebuilds this page
+        }
+
+        void Theme_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (!ready || CbTheme.SelectedValue == null) return;
+            string t = (string)CbTheme.SelectedValue;
+            if (t == Store.Data.Settings.Theme) return;
+            Store.Data.Settings.Theme = t;
+            Theme.Apply(t);
+            Store.Save();
+            MainWindow.Instance.RefreshPage();
         }
 
         void Cur_Changed(object sender, SelectionChangedEventArgs e)

@@ -62,13 +62,13 @@ namespace SOM
             double plotW = w - left - right, plotH = h - top - bottom;
             Func<double, double> yOf = v => top + (yMax - v) / (yMax - yMin) * plotH;
 
-            var gridPen = new Pen(Brushes.LightGray, 1);
-            var axisPen = new Pen(Brushes.Gray, 1);
+            var gridPen = new Pen(Theme.B("LineBrush"), 1);
+            var axisPen = new Pen(Theme.B("MutedBrush"), 1);
             for (double v = yMin; v <= yMax + step / 2; v += step)
             {
                 double y = Math.Round(yOf(v)) + 0.5;
                 dc.DrawLine(Math.Abs(v) < step / 1000 ? axisPen : gridPen, new Point(left, y), new Point(left + plotW, y));
-                var t = Text(Money.Num((decimal)v), 11, SystemColors.GrayTextBrush);
+                var t = Text(Money.Num((decimal)v), 11, Theme.B("MutedBrush"));
                 dc.DrawText(t, new Point(left - 6 - t.Width, y - t.Height / 2));
             }
 
@@ -88,7 +88,7 @@ namespace SOM
                     Brush b = (v < 0 && series[i].NegativeColor != null) ? series[i].NegativeColor : series[i].Color;
                     if (hh > 0) dc.DrawRectangle(b, null, new Rect(x, top1, Math.Max(barW - 1, 1), hh));
                 }
-                var lt = Text(labels[g], 11, SystemColors.ControlTextBrush);
+                var lt = Text(labels[g], 11, Theme.B("TextBrush"));
                 dc.DrawText(lt, new Point(left + g * groupW + (groupW - lt.Width) / 2, h - bottom + 4));
             }
 
@@ -96,7 +96,7 @@ namespace SOM
             foreach (var s in series)
             {
                 dc.DrawRectangle(s.Color, null, new Rect(lx, 6, 10, 10));
-                var t = Text(s.Name, 11, SystemColors.ControlTextBrush);
+                var t = Text(s.Name, 11, Theme.B("TextBrush"));
                 dc.DrawText(t, new Point(lx + 14, 3));
                 lx += 14 + t.Width + 16;
             }

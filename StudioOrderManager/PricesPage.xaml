@@ -5,11 +5,11 @@
     <DockPanel>
         <TextBlock Text="{som:Tr Nav_prices}" DockPanel.Dock="Top" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-            <Button Style="{StaticResource Btn}" x:Name="BtnAdd" Click="Add_Click"/>
-            <Button Style="{StaticResource Btn}" x:Name="BtnDel" Click="Del_Click"/>
-            <Button Style="{StaticResource Btn}" x:Name="BtnCsv" Click="Csv_Click"/>
+            <Button Style="{StaticResource BtnPrimary}" som:Icons.Data="{StaticResource IconPlus}" x:Name="BtnAdd" Click="Add_Click"/>
+            <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconTableRowRemove}" x:Name="BtnDel" Click="Del_Click"/>
+            <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconDownload}" x:Name="BtnCsv" Click="Csv_Click"/>
         </StackPanel>
-        <TextBlock x:Name="TxtHint" DockPanel.Dock="Bottom" Margin="0,6,0,0" Foreground="Gray"/>
+        <TextBlock x:Name="TxtHint" DockPanel.Dock="Bottom" Margin="0,6,0,0" Foreground="{DynamicResource MutedBrush}"/>
         <DataGrid x:Name="Dg" Style="{StaticResource Grid}" IsReadOnly="False" PreviewKeyDown="Dg_PreviewKeyDown"
                   CanUserReorderColumns="False" CellEditEnding="Dg_Edited"/>
     </DockPanel>

@@ -12,8 +12,8 @@
         <DockPanel Grid.Column="0">
             <TextBox x:Name="TbSearch" DockPanel.Dock="Top" Margin="0,0,0,6" TextChanged="Search_Changed"/>
             <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6,0,0">
-                <Button Style="{StaticResource Btn}" x:Name="BtnNew" Click="New_Click"/>
-                <Button Style="{StaticResource Btn}" x:Name="BtnDel" Click="Del_Click"/>
+                <Button Style="{StaticResource BtnPrimary}" som:Icons.Data="{StaticResource IconAccountPlus}" x:Name="BtnNew" Click="New_Click"/>
+                <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconDelete}" x:Name="BtnDel" Click="Del_Click"/>
             </StackPanel>
             <ListBox x:Name="Lb" DisplayMemberPath="Name" SelectionChanged="Lb_SelectionChanged"/>
         </DockPanel>
@@ -48,10 +48,10 @@
 
                 <TextBlock x:Name="HdHistory" Style="{StaticResource Head}" Margin="0,14,0,4"/>
                 <TextBlock x:Name="TxtStats" Margin="0,0,0,6"/>
-                <Button Style="{StaticResource Btn}" x:Name="BtnNewOrder" HorizontalAlignment="Left" Click="NewOrder_Click" Margin="0,0,0,6"/>
+                <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconClipboardPlus}" x:Name="BtnNewOrder" HorizontalAlignment="Left" Click="NewOrder_Click" Margin="0,0,0,6"/>
                 <DataGrid x:Name="DgOrders" Style="{StaticResource Grid}" RowStyle="{StaticResource OrderRowStyle}" MouseDoubleClick="Orders_DoubleClick"/>
             </StackPanel>
         </ScrollViewer>
-        <TextBlock x:Name="TxtNone" Grid.Column="2" Foreground="Gray" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <TextBlock x:Name="TxtNone" Grid.Column="2" Foreground="{DynamicResource MutedBrush}" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"/>
     </Grid>
 </UserControl>

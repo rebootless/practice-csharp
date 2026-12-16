@@ -9,13 +9,13 @@
             <ComboBox x:Name="CbOrder" Width="220" Margin="0,0,8,0" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Filter_Changed"/>
             <TextBlock x:Name="LblSearch" VerticalAlignment="Center" Margin="0,0,6,0"/>
             <TextBox x:Name="TbSearch" Width="160" Margin="0,0,14,0" VerticalContentAlignment="Center" TextChanged="Filter_Changed"/>
-            <Button Style="{StaticResource Btn}" x:Name="BtnAdd" Click="Add_Click"/>
-            <Button Style="{StaticResource Btn}" x:Name="BtnOpen" Click="Open_Click"/>
-            <Button Style="{StaticResource Btn}" x:Name="BtnFolder" Click="Folder_Click"/>
-            <Button Style="{StaticResource Btn}" x:Name="BtnProps" Click="Props_Click"/>
-            <Button Style="{StaticResource Btn}" x:Name="BtnDel" Click="Del_Click"/>
+            <Button Style="{StaticResource BtnPrimary}" som:Icons.Data="{StaticResource IconFilePlus}" x:Name="BtnAdd" Click="Add_Click"/>
+            <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconOpenInNew}" x:Name="BtnOpen" Click="Open_Click"/>
+            <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconFolderSearch}" x:Name="BtnFolder" Click="Folder_Click"/>
+            <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconTune}" x:Name="BtnProps" Click="Props_Click"/>
+            <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconDelete}" x:Name="BtnDel" Click="Del_Click"/>
         </WrapPanel>
-        <TextBlock x:Name="TxtFooter" DockPanel.Dock="Bottom" Margin="0,6,0,0" Foreground="Gray"/>
+        <TextBlock x:Name="TxtFooter" DockPanel.Dock="Bottom" Margin="0,6,0,0" Foreground="{DynamicResource MutedBrush}"/>
         <ListBox x:Name="Lb" ScrollViewer.HorizontalScrollBarVisibility="Disabled" MouseDoubleClick="Open_Click">
             <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -25,14 +25,14 @@
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <StackPanel Width="164" Margin="4">
-                        <Border Height="124" BorderBrush="LightGray" BorderThickness="1" Background="#FFF4F4F4">
+                        <Border Height="124" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" Background="{DynamicResource Surface2Brush}" CornerRadius="8">
                             <Grid>
-                                <TextBlock Text="{Binding Ext}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20" Foreground="Gray"/>
+                                <TextBlock Text="{Binding Ext}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20" Foreground="{DynamicResource MutedBrush}"/>
                                 <Image Source="{Binding Thumb}" Stretch="Uniform"/>
                             </Grid>
                         </Border>
                         <TextBlock Text="{Binding Caption}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" ToolTip="{Binding Caption}"/>
-                        <TextBlock Text="{Binding Sub}" TextTrimming="CharacterEllipsis" Foreground="Gray" FontSize="11"/>
+                        <TextBlock Text="{Binding Sub}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedBrush}" FontSize="11"/>
                     </StackPanel>
                 </DataTemplate>
             </ListBox.ItemTemplate>
