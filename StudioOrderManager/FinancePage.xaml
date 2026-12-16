@@ -25,10 +25,7 @@
                     <TextBlock x:Name="HdYear" Style="{StaticResource Head}"/>
                     <WrapPanel x:Name="CardsYear"/>
 
-                    <TextBlock x:Name="HdChart1" Style="{StaticResource Head}"/>
-                    <som:BarChart x:Name="Chart1" Height="240" Margin="0,0,0,6"/>
-                    <TextBlock x:Name="HdChart2" Style="{StaticResource Head}"/>
-                    <som:BarChart x:Name="Chart2" Height="200" Margin="0,0,0,6"/>
+                    <StackPanel x:Name="ChartsHost"/>
 
                     <TextBlock x:Name="HdTable" Style="{StaticResource Head}"/>
                     <DataGrid x:Name="DgMonths" Style="{StaticResource Grid}"/>

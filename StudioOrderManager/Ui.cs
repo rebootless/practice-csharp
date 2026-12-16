@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -54,10 +55,10 @@ namespace SOM
                 DeadlineSort = o.Deadline ?? DateTime.MaxValue,
                 Status = Loc.Status(o.Status),
                 StatusCode = o.Status.ToString(),
-                Price = Money.Fmt(o.Price),
+                Price = Money.Fmt(o.Price, o.Currency),
                 PriceNum = o.Price,
-                Paid = Money.Fmt(paid),
-                Remaining = Money.Fmt(rem),
+                Paid = Money.Fmt(paid, o.Currency),
+                Remaining = Money.Fmt(rem, o.Currency),
                 RemainingNum = rem,
                 State = Logic.StateOf(o, today).ToString()
             };
@@ -170,6 +171,15 @@ namespace SOM
         public static Brush ProfitBrush(decimal v)
         {
             return B(v < 0 ? "DangerBrush" : "SuccessBrush");
+        }
+
+        /// <summary>Several currencies: red if all negative, green if none negative, neutral if mixed.</summary>
+        public static Brush ProfitBrush(IEnumerable<decimal> values)
+        {
+            var l = values.ToList();
+            if (l.Count > 0 && l.All(v => v < 0)) return B("DangerBrush");
+            if (l.Count > 0 && l.All(v => v >= 0)) return B("SuccessBrush");
+            return B("TextBrush");
         }
 
         public static void OpenFile(string path)

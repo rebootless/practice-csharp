@@ -18,17 +18,24 @@ namespace SOM
             BtnAdd.Content = Loc.T("AddRow");
             BtnDel.Content = Loc.T("DeleteRow");
             BtnCsv.Content = Loc.T("ExportCsv");
-            TxtHint.Text = Loc.T("PricesHint") + "  (" + Money.Code + ")";
+            TxtHint.Text = Loc.T("PricesHint");
 
             Dg.Columns.Add(new DataGridTextColumn { EditingElementStyle = (Style)Application.Current.FindResource("CellEditor"), Header = Loc.T("Service"), Binding = new Binding("Name"), Width = new DataGridLength(2, DataGridLengthUnitType.Star) });
             Dg.Columns.Add(new DataGridTextColumn { EditingElementStyle = (Style)Application.Current.FindResource("CellEditor"), Header = Loc.T("Format"), Binding = new Binding("Format"), Width = new DataGridLength(1.5, DataGridLengthUnitType.Star) });
             var price = new DataGridTextColumn
             { EditingElementStyle = (Style)Application.Current.FindResource("CellEditor"),
-                Header = Loc.T("Price") + ", " + Money.Code,
+                Header = Loc.T("Price"),
                 Binding = new Binding("Price") { StringFormat = "0.##" },
                 Width = new DataGridLength(1, DataGridLengthUnitType.Star)
             };
             Dg.Columns.Add(price);
+            Dg.Columns.Add(new DataGridComboBoxColumn
+            {
+                Header = Loc.T("Currency"),
+                ItemsSource = Money.Codes,
+                SelectedItemBinding = new Binding("Currency") { UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged },
+                Width = new DataGridLength(0.8, DataGridLengthUnitType.Star)
+            });
             Dg.Columns.Add(new DataGridTextColumn { EditingElementStyle = (Style)Application.Current.FindResource("CellEditor"), Header = Loc.T("Note"), Binding = new Binding("Note"), Width = new DataGridLength(2, DataGridLengthUnitType.Star) });
             Bind();
         }
@@ -88,10 +95,10 @@ namespace SOM
             Dg.CommitEdit(DataGridEditingUnit.Row, true);
             var rows = Store.Data.Prices.Select(p => (IEnumerable<string>)new[]
             {
-                p.Name, p.Format, p.Price.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), p.Note
+                p.Name, p.Format, p.Price.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), p.Currency, p.Note
             }).ToList();
             Ui.SaveCsv(Ui.Owner, "price-list.csv",
-                new[] { Loc.T("Service"), Loc.T("Format"), Loc.T("Price") + " (" + Money.Code + ")", Loc.T("Note") }, rows);
+                new[] { Loc.T("Service"), Loc.T("Format"), Loc.T("Price"), Loc.T("Currency"), Loc.T("Note") }, rows);
         }
     }
 }

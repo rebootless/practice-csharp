@@ -23,6 +23,7 @@ namespace SOM
         [DataMember] public string WorkType { get; set; }
         [DataMember] public string Description { get; set; }
         [DataMember] public decimal Price { get; set; }
+        [DataMember] public string Currency { get; set; }
         [DataMember] public DateTime? StartDate { get; set; }
         [DataMember] public DateTime? EndDate { get; set; }
         [DataMember] public DateTime? Deadline { get; set; }
@@ -33,7 +34,7 @@ namespace SOM
         public Order()
         {
             Id = Ids.New();
-            Title = ""; WorkType = ""; Description = "";
+            Title = ""; WorkType = ""; Description = ""; Currency = Money.Def;
             Links = new List<string>();
             Created = DateTime.Now;
         }
@@ -53,10 +54,11 @@ namespace SOM
         [DataMember] public DateTime Date { get; set; }
         [DataMember] public EntryKind Kind { get; set; }
         [DataMember] public decimal Amount { get; set; }
+        [DataMember] public string Currency { get; set; }
         [DataMember] public string OrderId { get; set; }
         [DataMember] public string Note { get; set; }
 
-        public FinanceEntry() { Id = Ids.New(); Date = DateTime.Today; Note = ""; }
+        public FinanceEntry() { Id = Ids.New(); Date = DateTime.Today; Note = ""; Currency = Money.Def; }
         public FinanceEntry Clone() { return (FinanceEntry)MemberwiseClone(); }
     }
 
@@ -99,9 +101,10 @@ namespace SOM
         [DataMember] public string Name { get; set; }
         [DataMember] public string Format { get; set; }
         [DataMember] public decimal Price { get; set; }
+        [DataMember] public string Currency { get; set; }
         [DataMember] public string Note { get; set; }
 
-        public PriceItem() { Id = Ids.New(); Name = ""; Format = ""; Note = ""; }
+        public PriceItem() { Id = Ids.New(); Name = ""; Format = ""; Note = ""; Currency = Money.Def; }
     }
 
     [DataContract]
@@ -124,7 +127,8 @@ namespace SOM
     public class AppSettings
     {
         [DataMember] public string Language { get; set; }
-        [DataMember] public string Currency { get; set; }
+        [DataMember] public string Currency { get; set; }   // default currency for new records
+        [DataMember] public List<string> ViewCurrencies { get; set; }   // shown currencies; empty = all
         [DataMember] public int ReminderDays { get; set; }
         [DataMember] public string Theme { get; set; }   // "light" | "dark"
 
@@ -160,6 +164,9 @@ namespace SOM
             if (Settings.ReminderDays < 0) Settings.ReminderDays = 3;
             if (string.IsNullOrEmpty(Settings.Language)) Settings.Language = "en";
             if (string.IsNullOrEmpty(Settings.Currency)) Settings.Currency = "UAH";
+            if (Array.IndexOf(Money.Codes, Settings.Currency) < 0) Settings.Currency = "UAH";
+            if (Settings.ViewCurrencies == null) Settings.ViewCurrencies = new List<string>();
+            Settings.ViewCurrencies.RemoveAll(c => Array.IndexOf(Money.Codes, c) < 0);
             if (Settings.Theme != "dark") Settings.Theme = "light";
             foreach (var o in Orders)
             {
@@ -167,8 +174,15 @@ namespace SOM
                 if (o.Title == null) o.Title = "";
                 if (o.WorkType == null) o.WorkType = "";
                 if (o.Description == null) o.Description = "";
+                if (Array.IndexOf(Money.Codes, o.Currency) < 0) o.Currency = Settings.Currency;
             }
-            foreach (var e in Entries) if (e.Note == null) e.Note = "";
+            foreach (var e in Entries)
+            {
+                if (e.Note == null) e.Note = "";
+                var oo = string.IsNullOrEmpty(e.OrderId) ? null : Orders.Find(x => x.Id == e.OrderId);
+                if (oo != null) e.Currency = oo.Currency;          // a payment is always in its order's currency
+                else if (Array.IndexOf(Money.Codes, e.Currency) < 0) e.Currency = Settings.Currency;
+            }
             foreach (var c in Clients)
             {
                 if (c.Name == null) c.Name = "";
@@ -182,6 +196,7 @@ namespace SOM
                 if (p.Name == null) p.Name = "";
                 if (p.Format == null) p.Format = "";
                 if (p.Note == null) p.Note = "";
+                if (Array.IndexOf(Money.Codes, p.Currency) < 0) p.Currency = Settings.Currency;
             }
             foreach (var t in Tables)
             {

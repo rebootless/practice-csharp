@@ -40,6 +40,7 @@ namespace SOM
             var rows = new List<OrderRow>();
             foreach (var o in Store.Data.Orders.OrderByDescending(x => x.Created))
             {
+                if (!Money.Visible(o.Currency)) continue;
                 if (st is OrderStatus && o.Status != (OrderStatus)st) continue;
                 if (tokens.Length > 0)
                 {
@@ -55,7 +56,9 @@ namespace SOM
             }
             Dg.ItemsSource = rows;
             if (selectedId != null) Dg.SelectedItem = rows.FirstOrDefault(r => r.O.Id == selectedId);
-            TxtFooter.Text = Loc.F("OrdersFooter", rows.Count, Money.Fmt(rows.Sum(r => r.PriceNum)), Money.Fmt(rows.Sum(r => r.RemainingNum)));
+            var codes = Money.Present(rows.Select(r => r.O.Currency));
+            TxtFooter.Text = Loc.F("OrdersFooter", rows.Count, Money.Multi(codes, c => rows.Where(r => r.O.Currency == c).Sum(r => r.PriceNum), " / "),
+                Money.Multi(codes, c => rows.Where(r => r.O.Currency == c).Sum(r => r.RemainingNum), " / "));
         }
 
         Order SelectedOrder()

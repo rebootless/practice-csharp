@@ -10,7 +10,15 @@
         <TextBlock Text="{som:Tr Date}" Style="{StaticResource Lbl}"/>
         <som:DateBox x:Name="DpDate"/>
         <TextBlock Text="{som:Tr Amount}" Style="{StaticResource Lbl}"/>
-        <TextBox x:Name="TbAmount"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="100"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="TbAmount" Grid.Column="0"/>
+            <ComboBox x:Name="CbCur" Grid.Column="2"/>
+        </Grid>
         <TextBlock Text="{som:Tr Order}" Style="{StaticResource Lbl}"/>
         <ComboBox x:Name="CbOrder" DisplayMemberPath="Text" SelectedValuePath="Value"/>
         <TextBlock Text="{som:Tr Note}" Style="{StaticResource Lbl}"/>

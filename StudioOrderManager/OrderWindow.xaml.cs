@@ -60,7 +60,7 @@ namespace SOM
             // texts
             BtnOk.Content = Loc.T("Save");
             BtnCancel.Content = Loc.T("Cancel");
-            LblPrice.Text = Loc.T("Price") + ", " + Money.Code;
+            LblPrice.Text = Loc.T("Price");
             BtnAddLink.Content = Loc.T("Add");
             BtnOpenLink.Content = Loc.T("Open");
             BtnRemoveLink.Content = Loc.T("Remove");
@@ -78,6 +78,8 @@ namespace SOM
             DgPay.Columns.Add(Ui.Col("Note", "Note", null, 1));
 
             // combos
+            CbCurrency.ItemsSource = Money.Codes;
+            CbCurrency.SelectedItem = Array.IndexOf(Money.Codes, o.Currency) >= 0 ? o.Currency : Money.Def;
             CbClient.ItemsSource = Store.Data.Clients.OrderBy(c => c.Name).Select(c => c.Name).ToList();
             CbStatus.ItemsSource = Enum.GetValues(typeof(OrderStatus)).Cast<OrderStatus>().Select(s => new Opt(Loc.Status(s), s)).ToList();
             CbCat.ItemsSource = new[] { GalleryCategory.Reference, GalleryCategory.Sketch, GalleryCategory.Final, GalleryCategory.Other }
@@ -107,6 +109,14 @@ namespace SOM
             };
         }
 
+        string Cur { get { return (string)CbCurrency.SelectedItem ?? Money.Def; } }
+
+        void Currency_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (pays == null) return;
+            UpdateSummary();
+        }
+
         // ---------- summary ----------
 
         void UpdateSummary()
@@ -114,7 +124,7 @@ namespace SOM
             decimal price;
             Money.TryParse(TbPrice.Text, out price);
             decimal paid = pays.Sum(p => p.Amount);
-            TxtSummary.Text = Loc.F("OrderSummary", Money.Fmt(price), Money.Fmt(paid), Money.Fmt(price - paid));
+            TxtSummary.Text = Loc.F("OrderSummary", Money.Fmt(price, Cur), Money.Fmt(paid, Cur), Money.Fmt(price - paid, Cur));
         }
 
         void Price_TextChanged(object sender, TextChangedEventArgs e)
@@ -168,9 +178,10 @@ namespace SOM
                 E = p,
                 Date = p.Date.ToString("d", Loc.Culture),
                 Kind = Loc.Kind(p.Kind),
-                Amount = Money.Fmt(p.Amount),
+                Amount = Money.Fmt(p.Amount, Cur),
                 Note = p.Note
             }).ToList();
+            CbCurrency.IsEnabled = pays.Count == 0;   // payments are in the order's currency
             UpdateSummary();
         }
 
@@ -182,6 +193,7 @@ namespace SOM
             var en = new FinanceEntry
             {
                 OrderId = order.Id,
+                Currency = Cur,
                 Kind = pays.Count == 0 ? EntryKind.Prepayment : EntryKind.Income,
                 Amount = rem > 0 ? rem : 0
             };
@@ -292,6 +304,8 @@ namespace SOM
             order.WorkType = TbType.Text.Trim();
             order.Description = TbDesc.Text.Trim();
             order.Price = price;
+            order.Currency = Cur;
+            foreach (var p in pays) p.Currency = Cur;
             order.Deadline = DpDeadline.SelectedDate.HasValue ? (DateTime?)DpDeadline.SelectedDate.Value.Date : null;
             order.StartDate = DpStart.SelectedDate.HasValue ? (DateTime?)DpStart.SelectedDate.Value.Date : null;
             order.EndDate = DpEnd.SelectedDate.HasValue ? (DateTime?)DpEnd.SelectedDate.Value.Date : null;

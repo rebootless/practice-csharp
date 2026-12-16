@@ -15,22 +15,24 @@ namespace SOM
             var db = Store.Data;
             var paid = Logic.PaidMap();
 
-            var active = db.Orders.Where(Logic.IsActive).ToList();
+            var active = db.Orders.Where(o => Logic.IsActive(o) && Money.Visible(o.Currency)).ToList();
             int overdue = active.Count(o => Logic.StateOf(o, today) == DeadlineState.Overdue);
             int soon = active.Count(o => { var s = Logic.StateOf(o, today); return s == DeadlineState.Today || s == DeadlineState.Soon; });
-            decimal unpaid = active.Sum(o => Math.Max(0, o.Price - (paid.ContainsKey(o.Id) ? paid[o.Id] : 0)));
-            var month = Logic.TotalsFor(today.Year, today.Month);
-            var year = Logic.TotalsFor(today.Year, null);
+            var codes = Money.Present();
+            Func<Func<string, decimal>, string> M = f => Money.Multi(codes, f, "\n");
+            Func<string, Totals> mon = c => Logic.TotalsFor(today.Year, today.Month, null, c);
+            Func<string, Totals> yr = c => Logic.TotalsFor(today.Year, null, null, c);
+            Func<string, Totals> all = c => Logic.TotalsAll(c);
 
             Cards.Children.Add(Ui.Card(Loc.T("ActiveOrders"), active.Count.ToString()));
             Cards.Children.Add(Ui.Card(Loc.T("Overdue"), overdue.ToString(), overdue > 0 ? Ui.B("DangerBrush") : null));
             Cards.Children.Add(Ui.Card(Loc.T("DueSoon"), soon.ToString()));
-            Cards.Children.Add(Ui.Card(Loc.T("Outstanding"), Money.Fmt(unpaid)));
-            Cards.Children.Add(Ui.Card(Loc.T("MonthReceived"), Money.Fmt(month.Received)));
-            Cards.Children.Add(Ui.Card(Loc.T("MonthProfit"), Money.Fmt(month.Profit), Ui.ProfitBrush(month.Profit)));
-            var all = Logic.TotalsAll();
-            Cards.Children.Add(Ui.Card(Loc.T("TotalProfit"), Money.Fmt(all.Profit), Ui.ProfitBrush(all.Profit)));
-            Cards.Children.Add(Ui.Card(Loc.T("YearProfit"), Money.Fmt(year.Profit), Ui.ProfitBrush(year.Profit)));
+            Cards.Children.Add(Ui.Card(Loc.T("Outstanding"), M(c => active.Where(o => o.Currency == c)
+                .Sum(o => Math.Max(0, o.Price - (paid.ContainsKey(o.Id) ? paid[o.Id] : 0))))));
+            Cards.Children.Add(Ui.Card(Loc.T("MonthReceived"), M(c => mon(c).Received)));
+            Cards.Children.Add(Ui.Card(Loc.T("MonthProfit"), M(c => mon(c).Profit), Ui.ProfitBrush(codes.Select(c => mon(c).Profit))));
+            Cards.Children.Add(Ui.Card(Loc.T("TotalProfit"), M(c => all(c).Profit), Ui.ProfitBrush(codes.Select(c => all(c).Profit))));
+            Cards.Children.Add(Ui.Card(Loc.T("YearProfit"), M(c => yr(c).Profit), Ui.ProfitBrush(codes.Select(c => yr(c).Profit))));
 
             DgUpcoming.Columns.Add(Ui.Col("Deadline", "Deadline", "DeadlineSort"));
             DgUpcoming.Columns.Add(Ui.Col("Title", "Title", null, 2));
@@ -44,7 +46,7 @@ namespace SOM
             DgRecent.Columns.Add(Ui.Col("Client", "Client", null, 1));
             DgRecent.Columns.Add(Ui.Col("Status", "Status"));
             DgRecent.Columns.Add(Ui.Col("Price", "Price", "PriceNum", 0, true));
-            DgRecent.ItemsSource = db.Orders.OrderByDescending(o => o.Created).Take(8)
+            DgRecent.ItemsSource = db.Orders.Where(o => Money.Visible(o.Currency)).OrderByDescending(o => o.Created).Take(8)
                 .Select(o => OrderRow.From(o, paid, today)).ToList();
 
             Ui.PassWheel(DgUpcoming);

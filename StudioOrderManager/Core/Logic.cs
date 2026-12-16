@@ -75,11 +75,12 @@ namespace SOM
         public static decimal Remaining(Order o) { return o.Price - Paid(o.Id); }
 
         /// <summary>month == null means the whole year. Profit is by payment date.</summary>
-        public static Totals TotalsFor(int year, int? month, int? day = null)
+        public static Totals TotalsFor(int year, int? month, int? day, string cur)
         {
             var t = new Totals();
             foreach (var e in D.Entries)
             {
+                if (e.Currency != cur) continue;
                 if (e.Date.Year != year) continue;
                 if (month.HasValue && e.Date.Month != month.Value) continue;
                 if (day.HasValue && e.Date.Day != day.Value) continue;
@@ -91,11 +92,12 @@ namespace SOM
         }
 
         /// <summary>All time.</summary>
-        public static Totals TotalsAll()
+        public static Totals TotalsAll(string cur)
         {
             var t = new Totals();
             foreach (var e in D.Entries)
             {
+                if (e.Currency != cur) continue;
                 if (e.Kind == EntryKind.Income) t.Income += e.Amount;
                 else if (e.Kind == EntryKind.Prepayment) t.Prepayments += e.Amount;
                 else t.Expenses += e.Amount;
@@ -242,7 +244,7 @@ namespace SOM
                     e.Amount.ToString(CultureInfo.InvariantCulture), e.Date.ToString("d", Loc.Culture) });
                 if (Match(tokens, h))
                     hits.Add(new SearchHit { Type = "finance", Id = e.Id,
-                        Title = Loc.Kind(e.Kind) + ": " + Money.Fmt(e.Amount),
+                        Title = Loc.Kind(e.Kind) + ": " + Money.Fmt(e.Amount, e.Currency),
                         Detail = (e.Date.ToString("d", Loc.Culture) + " · " + OrderTitle(e.OrderId) + " · " + e.Note).Trim(' ', '·') });
             }
             foreach (var p in D.Prices)
@@ -250,7 +252,7 @@ namespace SOM
                 string h = string.Join(" ", new[] { p.Name, p.Format, p.Note });
                 if (Match(tokens, h))
                     hits.Add(new SearchHit { Type = "price", Id = p.Id, Title = p.Name,
-                        Detail = (p.Format + " · " + Money.Fmt(p.Price)).Trim(' ', '·') });
+                        Detail = (p.Format + " · " + Money.Fmt(p.Price, p.Currency)).Trim(' ', '·') });
             }
             foreach (var t in D.Tables)
             {
@@ -272,11 +274,41 @@ namespace SOM
     {
         public static readonly string[] Codes = { "UAH", "RUB", "USD", "EUR", "KZT" };
 
-        public static string Code { get { return Store.Data.Settings.Currency; } }
+        /// <summary>Default currency for new records.</summary>
+        public static string Def { get { return Store.Data == null ? "UAH" : Store.Data.Settings.Currency; } }
 
         public static string Num(decimal v) { return v.ToString("#,##0.##", Loc.Culture); }
 
-        public static string Fmt(decimal v) { return Num(v) + " " + Code; }
+        public static string Fmt(decimal v, string cur) { return Num(v) + " " + cur; }
+
+        /// <summary>Is this currency selected in the view filter? (empty selection = all)</summary>
+        public static bool Visible(string cur)
+        {
+            var v = Store.Data.Settings.ViewCurrencies;
+            return v == null || v.Count == 0 || v.Contains(cur);
+        }
+
+        /// <summary>Currencies to show: selected ones that appear in 'used'; if none, one fallback so cards still show 0.</summary>
+        public static List<string> Present(IEnumerable<string> used)
+        {
+            var set = new HashSet<string>(used.Where(c => c != null));
+            var list = Codes.Where(c => set.Contains(c) && Visible(c)).ToList();
+            if (list.Count == 0) list.Add(Visible(Def) ? Def : (Codes.FirstOrDefault(Visible) ?? Def));
+            return list;
+        }
+
+        /// <summary>Currencies used anywhere in the data and allowed by the filter.</summary>
+        public static List<string> Present()
+        {
+            var d = Store.Data;
+            return Present(d.Orders.Select(o => o.Currency).Concat(d.Entries.Select(e => e.Currency)));
+        }
+
+        /// <summary>One formatted value per currency, joined by sep.</summary>
+        public static string Multi(IEnumerable<string> codes, Func<string, decimal> f, string sep)
+        {
+            return string.Join(sep, codes.Select(c => Fmt(f(c), c)));
+        }
 
         /// <summary>Accepts "12,5" and "12.5".</summary>
         public static bool TryParse(string s, out decimal v)

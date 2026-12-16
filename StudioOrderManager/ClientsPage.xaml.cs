@@ -77,11 +77,13 @@ namespace SOM
         {
             var today = DateTime.Today;
             var paid = Logic.PaidMap();
-            var orders = Store.Data.Orders.Where(o => o.ClientId == current.Id).OrderByDescending(o => o.Created).ToList();
+            var orders = Store.Data.Orders.Where(o => o.ClientId == current.Id && Money.Visible(o.Currency)).OrderByDescending(o => o.Created).ToList();
             DgOrders.ItemsSource = orders.Select(o => OrderRow.From(o, paid, today)).ToList();
-            decimal total = orders.Sum(o => o.Price);
-            decimal got = orders.Sum(o => paid.ContainsKey(o.Id) ? paid[o.Id] : 0);
-            TxtStats.Text = Loc.F("ClientStats", orders.Count, Money.Fmt(total), Money.Fmt(got), Money.Fmt(total - got));
+            var codes = Money.Present(orders.Select(o => o.Currency));
+            Func<string, decimal> total = c => orders.Where(o => o.Currency == c).Sum(o => o.Price);
+            Func<string, decimal> got = c => orders.Where(o => o.Currency == c).Sum(o => paid.ContainsKey(o.Id) ? paid[o.Id] : 0);
+            TxtStats.Text = Loc.F("ClientStats", orders.Count, Money.Multi(codes, total, " / "), Money.Multi(codes, got, " / "),
+                Money.Multi(codes, c => total(c) - got(c), " / "));
         }
 
         void Field_LostFocus(object sender, RoutedEventArgs e)

@@ -51,7 +51,14 @@ namespace SOM
             A(d, "CopySuffix", "(copy)", "(копия)");
             A(d, "Count", "Count", "Кол-во");
             A(d, "Currency", "Currency", "Валюта");
-            A(d, "CurrencyNote", "Only the label changes; existing amounts are not converted.", "Меняется только обозначение; суммы не пересчитываются.");
+            A(d, "DefaultCurrency", "Default currency", "Валюта по умолчанию");
+            A(d, "CurrencyNote", "Used for new orders and payments. Amounts are stored in their own currency and are never converted.", "Для новых заказов и платежей. Суммы хранятся в своей валюте и никогда не конвертируются.");
+            A(d, "AllCurrencies", "All currencies", "Все валюты");
+            A(d, "Currencies", "Currencies", "Валюты");
+            A(d, "Licenses", "Licenses", "Лицензии");
+            A(d, "LicIcons", "Icons: Material Design Icons (Pictogrammers), Apache License 2.0", "Иконки: Material Design Icons (Pictogrammers), лицензия Apache 2.0");
+            A(d, "LicFont", "Font: Roboto (Google), Apache License 2.0", "Шрифт: Roboto (Google), лицензия Apache 2.0");
+            A(d, "LicNote", "Full texts are in the Licenses folder and THIRD-PARTY-NOTICES.txt next to the project sources.", "Полные тексты — в папке Licenses и файле THIRD-PARTY-NOTICES.txt в исходниках проекта.");
             A(d, "DataFolder", "User data folder", "Папка пользовательских данных");
             A(d, "DataNote", "All data and copied files are stored here.", "Здесь хранятся все данные и скопированные файлы.");
             A(d, "Date", "Date", "Дата");

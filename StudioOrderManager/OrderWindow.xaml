@@ -56,7 +56,15 @@
                         </StackPanel>
                     </Grid>
                     <TextBlock x:Name="LblPrice" Style="{StaticResource Lbl}"/>
-                    <TextBox x:Name="TbPrice" TextChanged="Price_TextChanged"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="100"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="TbPrice" Grid.Column="0" TextChanged="Price_TextChanged"/>
+                        <ComboBox x:Name="CbCurrency" Grid.Column="2" SelectionChanged="Currency_Changed"/>
+                    </Grid>
                     <TextBlock Text="{som:Tr Description}" Style="{StaticResource Lbl}"/>
                     <TextBox x:Name="TbDesc" Height="120" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
 

@@ -100,6 +100,7 @@ namespace SOM
 
             var paid = Logic.PaidMap();
             DgAttention.ItemsSource = Store.Data.Orders
+                .Where(o => Money.Visible(o.Currency))
                 .Where(o => { var s = Logic.StateOf(o, today); return s == DeadlineState.Overdue || s == DeadlineState.Today || s == DeadlineState.Soon; })
                 .OrderBy(o => o.Deadline.Value)
                 .Select(o => OrderRow.From(o, paid, today)).ToList();

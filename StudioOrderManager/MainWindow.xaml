@@ -12,6 +12,8 @@
                 <DockPanel LastChildFill="True">
                     <Button x:Name="BtnNotif" Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconBellRingOutline}"
                             DockPanel.Dock="Right" Click="Notif_Click" MinWidth="140" Margin="0"/>
+                    <Button x:Name="BtnCur" Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconCurrencyUsd}"
+                            DockPanel.Dock="Right" Click="Cur_Click" Margin="0,0,8,0"/>
                     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Width="184">
                         <Image Source="/icon.png" Width="36" Height="36" RenderOptions.BitmapScalingMode="HighQuality"/>
                         <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
@@ -43,6 +45,15 @@
 
             <ContentControl x:Name="Host" Margin="24,20,24,16"/>
         </DockPanel>
+
+        <Popup x:Name="CurPopup" PlacementTarget="{Binding ElementName=BtnCur}" Placement="Bottom" StaysOpen="False"
+               AllowsTransparency="True">
+            <Border Margin="0,6,12,14" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1" CornerRadius="10" Padding="14,12"
+                    TextElement.Foreground="{DynamicResource TextBrush}" TextElement.FontFamily="{StaticResource AppFont}" TextElement.FontSize="13">
+                <StackPanel x:Name="CurList" MinWidth="220"/>
+            </Border>
+        </Popup>
 
         <Popup x:Name="NotifPopup" PlacementTarget="{Binding ElementName=BtnNotif}" Placement="Bottom" StaysOpen="False"
                HorizontalOffset="-300" AllowsTransparency="True">

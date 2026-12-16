@@ -57,8 +57,60 @@ namespace SOM
             SearchHint.Visibility = SearchBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             TxtVersion.Text = "v" + Ui.Version;
             BtnDismissAll.Content = Loc.T("DismissAll");
+            UpdateCurButton();
+            BuildCurrencyMenu();
             NotifHeader.Text = Loc.T("Notifications");
             RefreshNotifications();
+        }
+
+        // ---------- currency view filter ----------
+
+        void UpdateCurButton()
+        {
+            var sel = Store.Data.Settings.ViewCurrencies;
+            BtnCur.Content = Loc.T("Currencies") + ": " + (sel.Count == 0 ? Loc.T("AllCurrencies") : string.Join(", ", sel));
+        }
+
+        void Cur_Click(object sender, RoutedEventArgs e)
+        {
+            BuildCurrencyMenu();
+            CurPopup.IsOpen = true;
+        }
+
+        void BuildCurrencyMenu()
+        {
+            var sel = Store.Data.Settings.ViewCurrencies;
+            CurList.Children.Clear();
+            var all = new CheckBox { Content = Loc.T("AllCurrencies"), IsChecked = sel.Count == 0, Margin = new Thickness(0, 0, 0, 8), FontWeight = FontWeights.SemiBold };
+            all.Click += (s, ev) => { sel.Clear(); CurrencyFilterChanged(); };
+            CurList.Children.Add(all);
+            foreach (string code in Money.Codes)
+            {
+                string cc = code;
+                var cb = new CheckBox { Content = cc + " — " + Loc.T("Cur_" + cc), IsChecked = sel.Count == 0 || sel.Contains(cc), Margin = new Thickness(0, 3, 0, 3) };
+                cb.Click += (s, ev) => ToggleCurrency(cc, cb.IsChecked == true);
+                CurList.Children.Add(cb);
+            }
+        }
+
+        void ToggleCurrency(string code, bool on)
+        {
+            var sel = Store.Data.Settings.ViewCurrencies;
+            var cur = sel.Count == 0 ? new List<string>(Money.Codes) : new List<string>(sel);
+            if (on) { if (!cur.Contains(code)) cur.Add(code); } else cur.Remove(code);
+            sel.Clear();
+            // nothing selected or everything selected = "all"
+            if (cur.Count > 0 && cur.Count < Money.Codes.Length)
+                foreach (string c in Money.Codes) if (cur.Contains(c)) sel.Add(c);
+            CurrencyFilterChanged();
+        }
+
+        void CurrencyFilterChanged()
+        {
+            Store.Save();
+            UpdateCurButton();
+            BuildCurrencyMenu();
+            RefreshPage();
         }
 
         // ---------- navigation ----------
