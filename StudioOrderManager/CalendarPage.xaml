@@ -5,29 +5,36 @@
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="14"/>
-            <ColumnDefinition Width="330"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="340"/>
         </Grid.ColumnDefinitions>
         <DockPanel Grid.Column="0">
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconChevronLeft}" x:Name="BtnPrev" Click="Prev_Click" MinWidth="36"/>
-                <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconChevronRight}" x:Name="BtnNext" Click="Next_Click" MinWidth="36"/>
-                <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconCalendar}" x:Name="BtnToday" Click="Today_Click"/>
-                <TextBlock x:Name="TxtMonth" FontSize="18" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconCalendar}" x:Name="BtnToday" Click="Today_Click"
+                        DockPanel.Dock="Right" Margin="0"/>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="TxtMonth" Style="{StaticResource Title}" VerticalAlignment="Center" MinWidth="230"/>
+                    <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconChevronLeft}" x:Name="BtnPrev" Click="Prev_Click" Padding="9,8" Margin="0,0,4,0"/>
+                    <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconChevronRight}" x:Name="BtnNext" Click="Next_Click" Padding="9,8" Margin="0"/>
+                </StackPanel>
+            </DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Margin="2,10,0,0">
+                <WrapPanel x:Name="Legend"/>
+                <TextBlock x:Name="TxtHint" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,6,0,0"/>
             </StackPanel>
-            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
-                <Border Background="{DynamicResource OverdueBgBrush}" Width="14" Height="14" Margin="0,0,4,0"/>
-                <TextBlock x:Name="LgOverdue" Margin="0,0,14,0"/>
-                <Border Background="{DynamicResource TodayBgBrush}" Width="14" Height="14" Margin="0,0,4,0"/>
-                <TextBlock x:Name="LgToday" Margin="0,0,14,0"/>
-                <Border Background="{DynamicResource SoonBgBrush}" Width="14" Height="14" Margin="0,0,4,0"/>
-                <TextBlock x:Name="LgSoon"/>
-            </StackPanel>
-            <UniformGrid x:Name="DayNames" DockPanel.Dock="Top" Columns="7"/>
-            <UniformGrid x:Name="Days" Columns="7"/>
+            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                    CornerRadius="18" som:Ui.Round="18">
+                <DockPanel>
+                    <UniformGrid x:Name="DayNames" DockPanel.Dock="Top" Columns="7"/>
+                    <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource LineBrush}"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="Weeks"/>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
         </DockPanel>
         <DockPanel Grid.Column="2">
-            <TextBlock x:Name="TxtAttention" DockPanel.Dock="Top" Style="{StaticResource Head}" Margin="0,0,0,6"/>
+            <TextBlock x:Name="TxtAttention" DockPanel.Dock="Top" Style="{StaticResource Head}" Margin="0,4,0,8"/>
             <DataGrid x:Name="DgAttention" Style="{StaticResource Grid}" RowStyle="{StaticResource OrderRowStyle}" MouseDoubleClick="Attention_DoubleClick"/>
         </DockPanel>
     </Grid>

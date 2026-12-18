@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.Serialization;
 
 namespace SOM
@@ -30,6 +31,8 @@ namespace SOM
         [DataMember] public OrderStatus Status { get; set; }
         [DataMember] public List<string> Links { get; set; }
         [DataMember] public DateTime Created { get; set; }
+        /// <summary>Calendar bar colour "#RRGGBB"; null = default pastel.</summary>
+        [DataMember] public string Color { get; set; }
 
         public Order()
         {
@@ -123,6 +126,22 @@ namespace SOM
         }
     }
 
+    /// <summary>Free note pinned to a calendar day (personal things, reminders), independent of orders.</summary>
+    [DataContract]
+    public class CalendarNote
+    {
+        [DataMember] public string Id { get; set; }
+        [DataMember] public DateTime Date { get; set; }
+        [DataMember] public string Text { get; set; }
+        [DataMember] public bool Remind { get; set; }   // shown in the notifications around its date
+        [DataMember] public string Color { get; set; }   // chip colour "#RRGGBB"; null = default pastel
+        public const int MaxPerDay = 1;
+        [DataMember] public DateTime Created { get; set; }
+
+        public CalendarNote() { Id = Ids.New(); Date = DateTime.Today; Text = ""; Created = DateTime.Now; }
+        public CalendarNote Clone() { return (CalendarNote)MemberwiseClone(); }
+    }
+
     [DataContract]
     public class AppSettings
     {
@@ -131,8 +150,9 @@ namespace SOM
         [DataMember] public List<string> ViewCurrencies { get; set; }   // shown currencies; empty = all
         [DataMember] public int ReminderDays { get; set; }
         [DataMember] public string Theme { get; set; }   // "light" | "dark"
+        [DataMember] public string DateFormat { get; set; }   // "dmy" = DD.MM.YYYY | "mdy" = MM.DD.YYYY
 
-        public AppSettings() { Language = "en"; Currency = "USD"; ReminderDays = 3; Theme = "light"; }
+        public AppSettings() { Language = "en"; Currency = "USD"; ReminderDays = 3; Theme = "light"; DateFormat = "mdy"; }
     }
 
     [DataContract]
@@ -147,6 +167,7 @@ namespace SOM
         [DataMember] public List<PriceItem> Prices { get; set; }
         [DataMember] public List<CustomTable> Tables { get; set; }
         [DataMember] public List<string> Dismissed { get; set; }
+        [DataMember] public List<CalendarNote> Notes { get; set; }
 
         public Database() { Version = 1; Normalize(); }
 
@@ -161,6 +182,7 @@ namespace SOM
             if (Prices == null) Prices = new List<PriceItem>();
             if (Tables == null) Tables = new List<CustomTable>();
             if (Dismissed == null) Dismissed = new List<string>();
+            if (Notes == null) Notes = new List<CalendarNote>();
             if (Settings.ReminderDays < 0) Settings.ReminderDays = 3;
             if (string.IsNullOrEmpty(Settings.Language)) Settings.Language = "en";
             if (string.IsNullOrEmpty(Settings.Currency)) Settings.Currency = "USD";
@@ -168,6 +190,7 @@ namespace SOM
             if (Settings.ViewCurrencies == null) Settings.ViewCurrencies = new List<string>();
             Settings.ViewCurrencies.RemoveAll(c => Array.IndexOf(Money.Codes, c) < 0);
             if (Settings.Theme != "dark") Settings.Theme = "light";
+            if (Settings.DateFormat != "dmy") Settings.DateFormat = "mdy";
             foreach (var o in Orders)
             {
                 if (o.Links == null) o.Links = new List<string>();
@@ -208,6 +231,42 @@ namespace SOM
                     while (t.Rows[i].Count < t.Columns.Count) t.Rows[i].Add("");
                 }
             }
+            foreach (var n in Notes)
+            {
+                if (n.Text == null) n.Text = "";
+                n.Date = n.Date.Date;
+            }
+            NormalizeLinks();
+        }
+
+        /// <summary>Keeps cross-references consistent: no links to deleted clients/orders, sane work dates, no stale reminder flags.</summary>
+        public void NormalizeLinks()
+        {
+            var orderIds = new HashSet<string>(Orders.Select(o => o.Id));
+            var clientIds = new HashSet<string>(Clients.Select(c => c.Id));
+            foreach (var o in Orders)
+            {
+                if (!string.IsNullOrEmpty(o.ClientId) && !clientIds.Contains(o.ClientId)) o.ClientId = null;
+                if (o.StartDate.HasValue) o.StartDate = o.StartDate.Value.Date;
+                if (o.EndDate.HasValue) o.EndDate = o.EndDate.Value.Date;
+                if (o.Deadline.HasValue) o.Deadline = o.Deadline.Value.Date;
+                if (o.StartDate.HasValue && o.EndDate.HasValue && o.EndDate.Value < o.StartDate.Value)
+                {
+                    var t = o.StartDate; o.StartDate = o.EndDate; o.EndDate = t;
+                }
+            }
+            foreach (var e in Entries)
+                if (!string.IsNullOrEmpty(e.OrderId) && !orderIds.Contains(e.OrderId)) e.OrderId = null;
+            foreach (var g in Gallery)
+                if (!string.IsNullOrEmpty(g.OrderId) && !orderIds.Contains(g.OrderId)) g.OrderId = null;
+            // dismissed reminders of orders/notes that no longer exist
+            var noteIds = new HashSet<string>(Notes.Select(n => n.Id));
+            Dismissed.RemoveAll(k =>
+            {
+                int bar = k.IndexOf('|');
+                string id = bar < 0 ? k : k.Substring(0, bar);
+                return !orderIds.Contains(id) && !noteIds.Contains(id);
+            });
         }
     }
 }

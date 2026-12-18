@@ -4,9 +4,46 @@
              xmlns:som="clr-namespace:SOM">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel>
-            <TextBlock Text="{som:Tr Nav_dashboard}" FontSize="22" FontWeight="Bold" Margin="0,0,0,10"/>
-            <WrapPanel x:Name="Cards"/>
-            <Grid Margin="0,10,0,0">
+            <DockPanel Margin="0,0,0,18">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnPrev" Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconChevronLeft}"
+                            Padding="9,8" Margin="0,0,4,0" Click="Prev_Click"/>
+                    <TextBlock x:Name="TxtMonth" MinWidth="170" TextAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="15"/>
+                    <Button x:Name="BtnNext" Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconChevronRight}"
+                            Padding="9,8" Margin="4,0,10,0" Click="Next_Click"/>
+                    <Button x:Name="BtnToday" Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconCalendar}" Margin="0" Click="Today_Click"/>
+                </StackPanel>
+                <TextBlock Text="{som:Tr Nav_dashboard}" Style="{StaticResource Title}"/>
+            </DockPanel>
+
+            <!-- big tiles -->
+            <Grid x:Name="Bento">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.7*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="14"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+            </Grid>
+
+            <!-- deadline heat map + received by work type -->
+            <Grid x:Name="Row2" Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.15*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+            </Grid>
+
+            <ContentControl x:Name="CurHost" Margin="0,14,0,0" IsTabStop="False"/>
+
+            <Grid Margin="0,8,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="16"/>

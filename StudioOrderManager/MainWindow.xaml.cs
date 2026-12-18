@@ -6,6 +6,8 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 namespace SOM
@@ -148,7 +150,7 @@ namespace SOM
         }
 
         /// <summary>Show a page (a fresh instance, so data is always current). id optionally selects a record.</summary>
-        public void Open(string page, string id = null)
+        public void Open(string page, string id = null, bool animate = true)
         {
             currentPage = page;
             building = true;
@@ -160,7 +162,7 @@ namespace SOM
             switch (page)
             {
                 case "orders": content = new OrdersPage(); break;
-                case "calendar": content = new CalendarPage(); break;
+                case "calendar": content = new CalendarPage(id); break;
                 case "finance": content = new FinancePage(id); break;
                 case "clients": content = new ClientsPage(id); break;
                 case "gallery": content = new GalleryPage(id); break;
@@ -170,12 +172,46 @@ namespace SOM
                 default: content = new DashboardPage(); break;
             }
             Host.Content = content;
+            if (animate) Anim.In(content, 0, 12, 240);
         }
 
+        /// <summary>Rebuilds the current page with fresh data (no entrance animation).</summary>
         public void RefreshPage()
         {
             if (Host.Content is SearchPage) ((SearchPage)Host.Content).Run();
-            else Open(currentPage);
+            else Open(currentPage, null, false);
+        }
+
+        /// <summary>Applies a theme with a short cross-fade from a snapshot of the old look.</summary>
+        public void ChangeTheme(string theme)
+        {
+            bool shot = false;
+            if (Anim.Enabled && Root.ActualWidth > 0 && Root.ActualHeight > 0)
+            {
+                try
+                {
+                    var dpi = VisualTreeHelper.GetDpi(this);
+                    var rtb = new RenderTargetBitmap((int)Math.Ceiling(Root.ActualWidth * dpi.DpiScaleX), (int)Math.Ceiling(Root.ActualHeight * dpi.DpiScaleY),
+                        96 * dpi.DpiScaleX, 96 * dpi.DpiScaleY, PixelFormats.Pbgra32);
+                    rtb.Render(Root);
+                    Snap.Source = rtb;
+                    Snap.Opacity = 1;
+                    Snap.Visibility = Visibility.Visible;
+                    shot = true;
+                }
+                catch { shot = false; }
+            }
+            Theme.Apply(theme);
+            RefreshPage();
+            if (!shot) return;
+            var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(320));
+            fade.Completed += (s, e) =>
+            {
+                Snap.BeginAnimation(OpacityProperty, null);
+                Snap.Visibility = Visibility.Collapsed;
+                Snap.Source = null;
+            };
+            Snap.BeginAnimation(OpacityProperty, fade);
         }
 
         // ---------- global search ----------
@@ -226,30 +262,60 @@ namespace SOM
             NotifList.Children.Clear();
             foreach (var n in list)
             {
-                var order = Logic.FindOrder(n.OrderId);
-                if (order == null) continue;
                 var note = n;
+                Order order = null;
+                CalendarNote cal = null;
+                if (n.Kind == NotifKind.Note)
+                {
+                    cal = Store.Data.Notes.Find(x => x.Id == n.NoteId);
+                    if (cal == null) continue;
+                }
+                else
+                {
+                    order = Logic.FindOrder(n.OrderId);
+                    if (order == null) continue;
+                }
 
                 string head;
-                Brush bg;
-                if (n.State == DeadlineState.Overdue) { head = Loc.F("Notif_Overdue", -n.Days); bg = Ui.B("OverdueBgBrush"); }
-                else if (n.State == DeadlineState.Today) { head = Loc.T("Notif_Today"); bg = Ui.B("TodayBgBrush"); }
-                else { head = Loc.F("Notif_Soon", n.Days); bg = Ui.B("SoonBgBrush"); }
+                Brush bg = Ui.B("Surface2Brush");
+                UIElement urgency = Ui.UrgencyBadge(n.State == DeadlineState.Overdue || n.State == DeadlineState.Today ? n.State : DeadlineState.Soon, 22);
+                string kindKey = n.Kind == NotifKind.Start ? "Start" : n.Kind == NotifKind.End ? "End" : null;
+                if (n.Kind == NotifKind.Note)
+                    head = n.Days <= 0 ? Loc.T("Notif_NoteToday") : Loc.F("Notif_NoteSoon", n.Days);
+                else if (kindKey != null)
+                    head = n.State == DeadlineState.Overdue ? Loc.F("Notif_" + kindKey + "Overdue", -n.Days)
+                         : n.State == DeadlineState.Today ? Loc.T("Notif_" + kindKey + "Today")
+                         : Loc.F("Notif_" + kindKey + "Soon", n.Days);
+                else
+                    head = n.State == DeadlineState.Overdue ? Loc.F("Notif_Overdue", -n.Days)
+                         : n.State == DeadlineState.Today ? Loc.T("Notif_Today")
+                         : Loc.F("Notif_Soon", n.Days);
 
-                string client = Logic.ClientName(order.ClientId);
                 var text = new StackPanel();
-                text.Children.Add(new TextBlock { Text = head + " · " + n.Deadline.ToString("d", Loc.Culture), FontWeight = FontWeights.SemiBold });
-                text.Children.Add(new TextBlock
+                text.Children.Add(new TextBlock { Text = head + " · " + Loc.Date(n.Deadline), FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+                if (cal != null)
                 {
-                    Text = order.Title + (client.Length > 0 ? " — " + client : ""),
-                    TextWrapping = TextWrapping.Wrap
-                });
+                    text.Children.Add(new TextBlock { Text = cal.Text, TextWrapping = TextWrapping.Wrap, MaxHeight = 60, TextTrimming = TextTrimming.CharacterEllipsis });
+                }
+                else
+                {
+                    string client = Logic.ClientName(order.ClientId);
+                    text.Children.Add(new TextBlock
+                    {
+                        Text = order.Title + (client.Length > 0 ? " — " + client : ""),
+                        TextWrapping = TextWrapping.Wrap
+                    });
+                }
 
                 var open = new Button { Content = Loc.T("Open"), Style = (Style)FindResource("Btn"), Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(0, 0, 6, 0) };
                 open.Click += (s, ev) =>
                 {
                     NotifPopup.IsOpen = false;
-                    if (OrderWindow.Edit(this, note.OrderId)) RefreshPage();
+                    if (note.Kind == NotifKind.Note)
+                    {
+                        if (NoteWindow.Edit(this, note.NoteId)) RefreshPage();
+                    }
+                    else if (OrderWindow.Edit(this, note.OrderId)) RefreshPage();
                 };
                 var dismiss = new Button { ToolTip = Loc.T("Dismiss"), Style = (Style)FindResource("Btn"), Padding = new Thickness(7, 5, 7, 5), Margin = new Thickness(0) };
                 Icons.SetData(dismiss, Theme.G("IconClose"));
@@ -265,9 +331,12 @@ namespace SOM
                 var dock = new DockPanel();
                 DockPanel.SetDock(buttons, Dock.Right);
                 dock.Children.Add(buttons);
+                ((FrameworkElement)urgency).Margin = new Thickness(0, 0, 10, 0);
+                DockPanel.SetDock(urgency, Dock.Left);
+                dock.Children.Add(urgency);
                 dock.Children.Add(text);
 
-                NotifList.Children.Add(new Border { Child = dock, Background = bg, CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 0, 0, 6) });
+                NotifList.Children.Add(new Border { Child = dock, Background = bg, CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 9, 10, 9), Margin = new Thickness(0, 0, 0, 6) });
             }
         }
 

@@ -4,13 +4,16 @@
              xmlns:som="clr-namespace:SOM">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel MaxWidth="620" HorizontalAlignment="Left">
-            <TextBlock Text="{som:Tr Nav_settings}" FontSize="22" FontWeight="Bold" Margin="0,0,0,10"/>
+            <TextBlock Text="{som:Tr Nav_settings}" Style="{StaticResource Title}" Margin="0,0,0,10"/>
 
             <TextBlock Text="{som:Tr Language}" Style="{StaticResource Lbl}"/>
             <ComboBox x:Name="CbLang" Width="260" HorizontalAlignment="Left" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Lang_Changed"/>
 
             <TextBlock Text="{som:Tr Theme}" Style="{StaticResource Lbl}"/>
             <ComboBox x:Name="CbTheme" Width="260" HorizontalAlignment="Left" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Theme_Changed"/>
+
+            <TextBlock Text="{som:Tr DateFormat}" Style="{StaticResource Lbl}"/>
+            <ComboBox x:Name="CbDateFmt" Width="260" HorizontalAlignment="Left" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="DateFmt_Changed"/>
 
             <TextBlock Text="{som:Tr DefaultCurrency}" Style="{StaticResource Lbl}"/>
             <ComboBox x:Name="CbCur" Width="260" HorizontalAlignment="Left" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Cur_Changed"/>

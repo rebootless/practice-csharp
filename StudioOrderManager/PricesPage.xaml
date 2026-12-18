@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:som="clr-namespace:SOM">
     <DockPanel>
-        <TextBlock Text="{som:Tr Nav_prices}" DockPanel.Dock="Top" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
+        <TextBlock Text="{som:Tr Nav_prices}" DockPanel.Dock="Top" Style="{StaticResource Title}" Margin="0,0,0,8"/>
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
             <Button Style="{StaticResource BtnPrimary}" som:Icons.Data="{StaticResource IconPlus}" x:Name="BtnAdd" Click="Add_Click"/>
             <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconTableRowRemove}" x:Name="BtnDel" Click="Del_Click"/>

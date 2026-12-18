@@ -1,196 +1,275 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using System.Windows.Threading;
 
 namespace SOM
 {
-    /// <summary>Free-form tables: create, rename, delete; rows and columns can be added, renamed, deleted. All edits are saved at once.</summary>
+    /// <summary>Read-only reports generated automatically from orders, clients and payments. Nothing is typed in by hand.</summary>
     public partial class TablesPage : UserControl
     {
-        CustomTable current;
-        readonly bool ready;
+        class Table
+        {
+            public List<string> Cols = new List<string>();
+            public List<bool> Right = new List<bool>();
+            public List<List<string>> Rows = new List<List<string>>();
+            public void Col(string title, bool right = false) { Cols.Add(title); Right.Add(right); }
+            public void Row(params string[] cells) { Rows.Add(cells.ToList()); }
+        }
 
-        public TablesPage(string selectId)
+        class Report
+        {
+            public string Key { get; set; }
+            public string Name { get; set; }
+            public bool UsesYear;
+            public Func<int, Table> Build;
+        }
+
+        Table shown;
+        string shownName = "";
+        readonly bool ready;
+        bool loadingYears;
+
+        public TablesPage(string selectKey)
         {
             InitializeComponent();
-            BtnNew.Content = Loc.T("NewTable");
-            BtnRename.Content = Loc.T("Rename");
-            BtnDelTable.Content = Loc.T("Delete");
-            BtnAddRow.Content = Loc.T("AddRow");
-            BtnDelRow.Content = Loc.T("DeleteRow");
-            BtnAddCol.Content = Loc.T("AddColumn");
-            BtnRenCol.Content = Loc.T("RenameColumn");
-            BtnDelCol.Content = Loc.T("DeleteColumn");
+            LblYear.Text = Loc.T("Year");
             BtnCsv.Content = Loc.T("ExportCsv");
             TxtHint.Text = Loc.T("TablesHint");
-            TxtNone.Text = Loc.T("NoTableSelected");
+
+            var reports = new List<Report>
+            {
+                new Report { Key = "orders", Name = Loc.T("Rep_Orders"), Build = OrdersTable },
+                new Report { Key = "debts", Name = Loc.T("Rep_Debts"), Build = DebtsTable },
+                new Report { Key = "clients", Name = Loc.T("Rep_Clients"), Build = ClientsTable },
+                new Report { Key = "types", Name = Loc.T("Rep_WorkTypes"), Build = TypesTable },
+                new Report { Key = "months", Name = Loc.T("Rep_Months"), UsesYear = true, Build = MonthsTable },
+                new Report { Key = "journal", Name = Loc.T("Rep_Journal"), UsesYear = true, Build = JournalTable }
+            };
             ready = true;
-            RefreshList(selectId);
+            Lb.ItemsSource = reports;
+            Lb.SelectedItem = reports.FirstOrDefault(r => r.Key == selectKey) ?? reports[0];
         }
 
-        void RefreshList(string selectId)
-        {
-            string keep = selectId ?? (current == null ? null : current.Id);
-            var list = Store.Data.Tables.ToList();
-            Lb.ItemsSource = list;
-            Lb.SelectedItem = list.FirstOrDefault(t => t.Id == keep) ?? (selectId == null ? list.FirstOrDefault() : null);
-            if (Lb.SelectedItem == null) Load(null);
-        }
+        Report Current { get { return Lb.SelectedItem as Report; } }
 
         void Lb_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (!ready) return;
-            var t = Lb.SelectedItem as CustomTable;
-            if (t != null) Load(t);
-            else if (Lb.Items.Count == 0) Load(null);
+            if (!ready || Current == null) return;
+            YearBox.Visibility = Current.UsesYear ? Visibility.Visible : Visibility.Collapsed;
+            if (Current.UsesYear && CbYear.Items.Count == 0) FillYears();
+            Rebuild();
         }
 
-        void Load(CustomTable t)
+        void FillYears()
         {
-            current = t;
-            Right.Visibility = t == null ? Visibility.Collapsed : Visibility.Visible;
-            TxtNone.Visibility = t == null ? Visibility.Visible : Visibility.Collapsed;
-            BtnRename.IsEnabled = BtnDelTable.IsEnabled = t != null;
-            BuildGrid();
+            loadingYears = true;
+            var items = new List<Opt> { new Opt(Loc.T("AllTime"), 0) };
+            items.AddRange(Logic.Years().Select(y => new Opt(y.ToString(), y)));
+            CbYear.ItemsSource = items;
+            CbYear.SelectedValue = DateTime.Today.Year;
+            loadingYears = false;
         }
 
-        void BuildGrid()
+        void Year_Changed(object sender, SelectionChangedEventArgs e)
         {
+            if (!ready || loadingYears) return;
+            Rebuild();
+        }
+
+        void Rebuild()
+        {
+            var r = Current;
+            if (r == null) return;
+            int year = 0;
+            if (r.UsesYear && CbYear.SelectedValue is int) year = (int)CbYear.SelectedValue;
+            shown = r.Build(year);
+            shownName = r.Name;
+
             Dg.ItemsSource = null;
             Dg.Columns.Clear();
-            if (current == null) return;
-            for (int i = 0; i < current.Columns.Count; i++)
+            for (int i = 0; i < shown.Cols.Count; i++)
             {
-                Dg.Columns.Add(new DataGridTextColumn
-                { EditingElementStyle = (Style)Application.Current.FindResource("CellEditor"),
-                    Header = current.Columns[i],
-                    Binding = new Binding("[" + i + "]") { Mode = BindingMode.TwoWay },
+                var c = new DataGridTextColumn
+                {
+                    Header = shown.Cols[i],
+                    Binding = new Binding("[" + i + "]") { Mode = BindingMode.OneWay },
                     Width = new DataGridLength(1, DataGridLengthUnitType.Star),
-                    MinWidth = 90
-                });
+                    MinWidth = 90,
+                    CanUserSort = false
+                };
+                if (shown.Right[i])
+                {
+                    var st = new Style(typeof(TextBlock));
+                    st.Setters.Add(new Setter(TextBlock.TextAlignmentProperty, TextAlignment.Right));
+                    c.ElementStyle = st;
+                }
+                Dg.Columns.Add(c);
             }
-            Dg.ItemsSource = current.Rows;
-        }
-
-        void Dg_Edited(object sender, DataGridCellEditEndingEventArgs e)
-        {
-            Dispatcher.BeginInvoke(new Action(Store.Save), DispatcherPriority.Background);
-        }
-
-        // ---------- tables ----------
-
-        void NewTable_Click(object sender, RoutedEventArgs e)
-        {
-            string name = Dialogs.Input(Ui.Owner, Loc.T("NewTable"), Loc.T("TableName"), "");
-            if (name == null) return;
-            var t = new CustomTable { Name = name };
-            t.Columns.AddRange(new[] { Loc.T("ColName"), Loc.T("ColStatus"), Loc.T("ColNotes") });
-            Store.Data.Tables.Add(t);
-            Store.Save();
-            RefreshList(t.Id);
-        }
-
-        void RenameTable_Click(object sender, RoutedEventArgs e)
-        {
-            if (current == null) return;
-            string name = Dialogs.Input(Ui.Owner, Loc.T("Rename"), Loc.T("TableName"), current.Name);
-            if (name == null) return;
-            current.Name = name;
-            Store.Save();
-            RefreshList(current.Id);
-        }
-
-        void DeleteTable_Click(object sender, RoutedEventArgs e)
-        {
-            if (current == null) return;
-            if (!Dialogs.Confirm(Ui.Owner, Loc.F("ConfirmDeleteTable", current.Name, current.Rows.Count))) return;
-            Store.Data.Tables.Remove(current);
-            current = null;
-            Store.Save();
-            RefreshList(null);
-        }
-
-        // ---------- rows / columns ----------
-
-        void AddRow_Click(object sender, RoutedEventArgs e)
-        {
-            if (current == null) return;
-            Dg.CommitEdit(DataGridEditingUnit.Row, true);
-            current.Rows.Add(Enumerable.Repeat("", current.Columns.Count).ToList());
-            Store.Save();
-            Dg.ItemsSource = null;
-            Dg.ItemsSource = current.Rows;
-            Dg.ScrollIntoView(current.Rows[current.Rows.Count - 1]);
-        }
-
-        void DelRow_Click(object sender, RoutedEventArgs e)
-        {
-            if (current == null || !Dg.CurrentCell.IsValid) { Dialogs.Info(Ui.Owner, Loc.T("SelectCell")); return; }
-            var row = Dg.CurrentCell.Item as List<string>;
-            if (row == null) return;
-            if (!Dialogs.Confirm(Ui.Owner, Loc.T("ConfirmDeleteTableRow"))) return;
-            Dg.CommitEdit(DataGridEditingUnit.Row, true);
-            current.Rows.Remove(row);
-            Store.Save();
-            Dg.ItemsSource = null;
-            Dg.ItemsSource = current.Rows;
-        }
-
-        void AddCol_Click(object sender, RoutedEventArgs e)
-        {
-            if (current == null) return;
-            string name = Dialogs.Input(Ui.Owner, Loc.T("AddColumn"), Loc.T("ColumnName"), "");
-            if (name == null) return;
-            Dg.CommitEdit(DataGridEditingUnit.Row, true);
-            current.Columns.Add(name);
-            foreach (var r in current.Rows) r.Add("");
-            Store.Save();
-            BuildGrid();
-        }
-
-        int CurrentColumnIndex()
-        {
-            if (current == null || !Dg.CurrentCell.IsValid || Dg.CurrentCell.Column == null) return -1;
-            return Dg.Columns.IndexOf(Dg.CurrentCell.Column);
-        }
-
-        void RenCol_Click(object sender, RoutedEventArgs e)
-        {
-            int i = CurrentColumnIndex();
-            if (i < 0) { Dialogs.Info(Ui.Owner, Loc.T("SelectCell")); return; }
-            string name = Dialogs.Input(Ui.Owner, Loc.T("RenameColumn"), Loc.T("ColumnName"), current.Columns[i]);
-            if (name == null) return;
-            Dg.CommitEdit(DataGridEditingUnit.Row, true);
-            current.Columns[i] = name;
-            Store.Save();
-            BuildGrid();
-        }
-
-        void DelCol_Click(object sender, RoutedEventArgs e)
-        {
-            int i = CurrentColumnIndex();
-            if (i < 0) { Dialogs.Info(Ui.Owner, Loc.T("SelectCell")); return; }
-            if (current.Columns.Count <= 1) { Dialogs.Info(Ui.Owner, Loc.T("LastColumn")); return; }
-            if (!Dialogs.Confirm(Ui.Owner, Loc.F("ConfirmDeleteColumn", current.Columns[i]))) return;
-            Dg.CommitEdit(DataGridEditingUnit.Row, true);
-            current.Columns.RemoveAt(i);
-            foreach (var r in current.Rows) if (i < r.Count) r.RemoveAt(i);
-            Store.Save();
-            BuildGrid();
+            Dg.ItemsSource = shown.Rows;
+            TxtHint.Text = Loc.T("TablesHint") + "  " + Loc.F("RowsCount", shown.Rows.Count);
         }
 
         void Csv_Click(object sender, RoutedEventArgs e)
         {
-            if (current == null) return;
-            Dg.CommitEdit(DataGridEditingUnit.Row, true);
-            var rows = current.Rows.Select(r => (IEnumerable<string>)r.ToList()).ToList();
-            string name = current.Name;
+            if (shown == null) return;
+            string name = shownName;
             foreach (char c in System.IO.Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
-            Ui.SaveCsv(Ui.Owner, name + ".csv", current.Columns, rows);
+            Ui.SaveCsv(Ui.Owner, name + ".csv", shown.Cols, shown.Rows.Select(r => (IEnumerable<string>)r).ToList());
+        }
+
+        // ---------- helpers ----------
+
+        static void Add(Dictionary<string, decimal> m, string cur, decimal v)
+        {
+            decimal x; m.TryGetValue(cur ?? "", out x); m[cur ?? ""] = x + v;
+        }
+
+        /// <summary>"1 200 USD · 300 EUR" for the currencies allowed by the view filter.</summary>
+        static string Cur(Dictionary<string, decimal> m)
+        {
+            var parts = Money.Codes.Where(c => m.ContainsKey(c) && Money.Visible(c)).Select(c => Money.Fmt(m[c], c)).ToList();
+            return parts.Count == 0 ? "\u2014" : string.Join(" \u00B7 ", parts);
+        }
+
+        static IEnumerable<Order> VisibleOrders()
+        {
+            return Store.Data.Orders.Where(o => Money.Visible(o.Currency));
+        }
+
+        // ---------- reports ----------
+
+        Table OrdersTable(int year)
+        {
+            var t = new Table();
+            t.Col(Loc.T("Title")); t.Col(Loc.T("Client")); t.Col(Loc.T("WorkType")); t.Col(Loc.T("Status"));
+            t.Col(Loc.T("StartDate")); t.Col(Loc.T("EndDate")); t.Col(Loc.T("Deadline"));
+            t.Col(Loc.T("Price"), true); t.Col(Loc.T("Paid"), true); t.Col(Loc.T("Remaining"), true);
+            var paid = Logic.PaidMap();
+            foreach (var o in VisibleOrders().OrderByDescending(x => x.Created))
+            {
+                decimal p; paid.TryGetValue(o.Id, out p);
+                t.Row(o.Title, Logic.ClientName(o.ClientId), o.WorkType, Loc.Status(o.Status),
+                    Loc.Date(o.StartDate), Loc.Date(o.EndDate), Loc.Date(o.Deadline),
+                    Money.Fmt(o.Price, o.Currency), Money.Fmt(p, o.Currency), Money.Fmt(o.Price - p, o.Currency));
+            }
+            return t;
+        }
+
+        Table DebtsTable(int year)
+        {
+            var t = new Table();
+            t.Col(Loc.T("Client")); t.Col(Loc.T("Title")); t.Col(Loc.T("Status")); t.Col(Loc.T("Deadline"));
+            t.Col(Loc.T("Price"), true); t.Col(Loc.T("Paid"), true); t.Col(Loc.T("Remaining"), true);
+            var paid = Logic.PaidMap();
+            var list = VisibleOrders().Where(o => o.Status != OrderStatus.Cancelled).Select(o =>
+            {
+                decimal p; paid.TryGetValue(o.Id, out p);
+                return new { O = o, Paid = p, Rem = o.Price - p };
+            }).Where(x => x.Rem > 0).OrderBy(x => x.O.Deadline ?? DateTime.MaxValue).ThenBy(x => x.O.Title);
+            var total = new Dictionary<string, decimal>();
+            foreach (var x in list)
+            {
+                t.Row(Logic.ClientName(x.O.ClientId), x.O.Title, Loc.Status(x.O.Status), Loc.Date(x.O.Deadline),
+                    Money.Fmt(x.O.Price, x.O.Currency), Money.Fmt(x.Paid, x.O.Currency), Money.Fmt(x.Rem, x.O.Currency));
+                Add(total, x.O.Currency, x.Rem);
+            }
+            if (t.Rows.Count > 0) t.Row("", Loc.T("Total"), "", "", "", "", Cur(total));
+            return t;
+        }
+
+        Table ClientsTable(int year)
+        {
+            var t = new Table();
+            t.Col(Loc.T("Client")); t.Col(Loc.T("Orders"), true); t.Col(Loc.T("ColActive"), true);
+            t.Col(Loc.T("ColBilled"), true); t.Col(Loc.T("ColReceived"), true); t.Col(Loc.T("ColOwed"), true);
+            var paid = Logic.PaidMap();
+            foreach (var c in Store.Data.Clients.OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase))
+            {
+                var os = VisibleOrders().Where(o => o.ClientId == c.Id).ToList();
+                var billed = new Dictionary<string, decimal>();
+                var got = new Dictionary<string, decimal>();
+                var owed = new Dictionary<string, decimal>();
+                foreach (var o in os)
+                {
+                    decimal p; paid.TryGetValue(o.Id, out p);
+                    Add(billed, o.Currency, o.Price);
+                    Add(got, o.Currency, p);
+                    if (o.Status != OrderStatus.Cancelled && o.Price - p > 0) Add(owed, o.Currency, o.Price - p);
+                }
+                t.Row(c.Name, os.Count.ToString(), os.Count(Logic.IsActive).ToString(), Cur(billed), Cur(got), Cur(owed));
+            }
+            return t;
+        }
+
+        Table TypesTable(int year)
+        {
+            var t = new Table();
+            t.Col(Loc.T("WorkType")); t.Col(Loc.T("Orders"), true); t.Col(Loc.T("ColBilled"), true); t.Col(Loc.T("ColReceived"), true);
+            var paid = Logic.PaidMap();
+            var groups = VisibleOrders().GroupBy(o => (o.WorkType ?? "").Trim()).OrderByDescending(g => g.Count()).ThenBy(g => g.Key);
+            foreach (var g in groups)
+            {
+                var billed = new Dictionary<string, decimal>();
+                var got = new Dictionary<string, decimal>();
+                foreach (var o in g)
+                {
+                    decimal p; paid.TryGetValue(o.Id, out p);
+                    Add(billed, o.Currency, o.Price);
+                    Add(got, o.Currency, p);
+                }
+                t.Row(g.Key.Length == 0 ? Loc.T("OtherType") : g.Key, g.Count().ToString(), Cur(billed), Cur(got));
+            }
+            return t;
+        }
+
+        Table MonthsTable(int year)
+        {
+            var t = new Table();
+            t.Col(year == 0 ? Loc.T("Year") : Loc.T("Month"));
+            t.Col(Loc.Kind(EntryKind.Income), true); t.Col(Loc.Kind(EntryKind.Prepayment), true);
+            t.Col(Loc.Kind(EntryKind.Expense), true); t.Col(Loc.T("Profit"), true);
+            var codes = Money.Present();
+            Func<Func<string, Totals>, Func<Totals, decimal>, string> M = (tot, f) => Money.Multi(codes, c => f(tot(c)), " \u00B7 ");
+            if (year == 0)
+            {
+                foreach (int y in Logic.Years().OrderByDescending(v => v))
+                {
+                    int yy = y;
+                    Func<string, Totals> tot = c => Logic.TotalsFor(yy, null, null, c);
+                    t.Row(y.ToString(), M(tot, x => x.Income), M(tot, x => x.Prepayments), M(tot, x => x.Expenses), M(tot, x => x.Profit));
+                }
+            }
+            else
+            {
+                for (int m = 1; m <= 12; m++)
+                {
+                    int mm = m;
+                    Func<string, Totals> tot = c => Logic.TotalsFor(year, mm, null, c);
+                    string name = Loc.Culture.DateTimeFormat.GetMonthName(m);
+                    t.Row(char.ToUpper(name[0], Loc.Culture) + name.Substring(1),
+                        M(tot, x => x.Income), M(tot, x => x.Prepayments), M(tot, x => x.Expenses), M(tot, x => x.Profit));
+                }
+            }
+            return t;
+        }
+
+        Table JournalTable(int year)
+        {
+            var t = new Table();
+            t.Col(Loc.T("Date")); t.Col(Loc.T("Type")); t.Col(Loc.T("Order")); t.Col(Loc.T("Client"));
+            t.Col(Loc.T("Amount"), true); t.Col(Loc.T("Note"));
+            var list = Store.Data.Entries.Where(e => Money.Visible(e.Currency) && (year == 0 || e.Date.Year == year))
+                .OrderByDescending(e => e.Date).ThenByDescending(e => e.Id);
+            foreach (var e in list)
+            {
+                var o = Logic.FindOrder(e.OrderId);
+                t.Row(Loc.Date(e.Date), Loc.Kind(e.Kind), o == null ? "" : o.Title, o == null ? "" : Logic.ClientName(o.ClientId),
+                    (e.Kind == EntryKind.Expense ? "\u2212" : "") + Money.Fmt(e.Amount, e.Currency), e.Note);
+            }
+            return t;
         }
     }
 }

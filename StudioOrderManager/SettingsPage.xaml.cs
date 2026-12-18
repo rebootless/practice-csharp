@@ -19,6 +19,14 @@ namespace SOM
             CbTheme.ItemsSource = new List<Opt> { new Opt(Loc.T("Theme_light"), "light"), new Opt(Loc.T("Theme_dark"), "dark") };
             CbTheme.SelectedValue = s.Theme;
 
+            var today = System.DateTime.Today;
+            CbDateFmt.ItemsSource = new List<Opt>
+            {
+                new Opt(Loc.T("Fmt_dmy") + "  (" + today.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture) + ")", "dmy"),
+                new Opt(Loc.T("Fmt_mdy") + "  (" + today.ToString("MM.dd.yyyy", System.Globalization.CultureInfo.InvariantCulture) + ")", "mdy")
+            };
+            CbDateFmt.SelectedValue = s.DateFormat;
+
             var cur = new List<Opt>();
             foreach (string code in Money.Codes) cur.Add(new Opt(code + " — " + Loc.T("Cur_" + code), code));
             CbCur.ItemsSource = cur;
@@ -48,9 +56,18 @@ namespace SOM
             string t = (string)CbTheme.SelectedValue;
             if (t == Store.Data.Settings.Theme) return;
             Store.Data.Settings.Theme = t;
-            Theme.Apply(t);
             Store.Save();
-            MainWindow.Instance.RefreshPage();
+            MainWindow.Instance.ChangeTheme(t);   // cross-fade, then the page is rebuilt with the new colours
+        }
+
+        void DateFmt_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (!ready || CbDateFmt.SelectedValue == null) return;
+            string f = (string)CbDateFmt.SelectedValue;
+            if (f == Store.Data.Settings.DateFormat) return;
+            Store.Data.Settings.DateFormat = f;
+            Store.Save();
+            MainWindow.Instance.RefreshPage();   // every date on every page is formatted again
         }
 
         void Cur_Changed(object sender, SelectionChangedEventArgs e)

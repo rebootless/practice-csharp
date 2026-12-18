@@ -151,12 +151,25 @@ namespace SOM
 
         string M(Func<string, decimal> f) { return Money.Multi(codes, f, "\n"); }
 
+        /// <summary>Uniform size and spacing for cards inside the wrap panels.</summary>
+        static Border G(Border b)
+        {
+            b.Width = 232;
+            b.Margin = new Thickness(0, 0, 14, 14);
+            return b;
+        }
+
+        Border Money4(string title, Func<string, decimal> f, bool sign = false, string tile = null)
+        {
+            return G(Ui.MoneyCard(title, codes, f, sign, tile));
+        }
+
         void AddTotals(Panel panel, Func<string, Totals> t)
         {
-            panel.Children.Add(Ui.Card(Loc.Kind(EntryKind.Income), M(c => t(c).Income)));
-            panel.Children.Add(Ui.Card(Loc.Kind(EntryKind.Prepayment), M(c => t(c).Prepayments)));
-            panel.Children.Add(Ui.Card(Loc.Kind(EntryKind.Expense), M(c => t(c).Expenses)));
-            panel.Children.Add(Ui.Card(Loc.T("Profit"), M(c => t(c).Profit), Ui.ProfitBrush(codes.Select(c => t(c).Profit))));
+            panel.Children.Add(Money4(Loc.Kind(EntryKind.Income), c => t(c).Income));
+            panel.Children.Add(Money4(Loc.Kind(EntryKind.Prepayment), c => t(c).Prepayments));
+            panel.Children.Add(Money4(Loc.Kind(EntryKind.Expense), c => t(c).Expenses));
+            panel.Children.Add(Money4(Loc.T("Profit"), c => t(c).Profit, true));
         }
 
         void RefreshOverview()
@@ -171,10 +184,10 @@ namespace SOM
             CardsDay.Children.Clear();
             codes = Money.Present();
             Func<string, Totals> allT = c => Logic.TotalsAll(c);
-            CardsAll.Children.Add(Ui.Card(Loc.T("TotalProfit"), M(c => allT(c).Profit), Ui.ProfitBrush(codes.Select(c => allT(c).Profit))));
-            CardsAll.Children.Add(Ui.Card(Loc.Kind(EntryKind.Income), M(c => allT(c).Income)));
-            CardsAll.Children.Add(Ui.Card(Loc.Kind(EntryKind.Prepayment), M(c => allT(c).Prepayments)));
-            CardsAll.Children.Add(Ui.Card(Loc.Kind(EntryKind.Expense), M(c => allT(c).Expenses)));
+            CardsAll.Children.Add(Money4(Loc.T("TotalProfit"), c => allT(c).Profit, true));
+            CardsAll.Children.Add(Money4(Loc.Kind(EntryKind.Income), c => allT(c).Income));
+            CardsAll.Children.Add(Money4(Loc.Kind(EntryKind.Prepayment), c => allT(c).Prepayments));
+            CardsAll.Children.Add(Money4(Loc.Kind(EntryKind.Expense), c => allT(c).Expenses));
             object dv = CbDay.SelectedValue;
             int day = dv is int ? (int)dv : 0;
             if (month == 0 || day == 0)
@@ -203,6 +216,29 @@ namespace SOM
             }
             HdYear.Text = Loc.T("Year") + " " + year;
             AddTotals(CardsYear, c => Logic.TotalsFor(year, null, null, c));
+
+            // every shown currency side by side for the selected period
+            if (codes.Count > 1)
+            {
+                Func<string, Totals> per = c => Logic.TotalsFor(year, month == 0 ? (int?)null : month, (month > 0 && day > 0) ? (int?)day : null, c);
+                string periodName = month == 0 ? year.ToString()
+                    : day > 0 ? new DateTime(year, month, day).ToString("d MMMM yyyy", Loc.Culture)
+                    : Cap(Loc.Culture.DateTimeFormat.GetMonthName(month)) + " " + year;
+                var cols = new List<KeyValuePair<string, Func<string, decimal>>>
+                {
+                    new KeyValuePair<string, Func<string, decimal>>(Loc.Kind(EntryKind.Income), c => per(c).Income),
+                    new KeyValuePair<string, Func<string, decimal>>(Loc.Kind(EntryKind.Prepayment), c => per(c).Prepayments),
+                    new KeyValuePair<string, Func<string, decimal>>(Loc.Kind(EntryKind.Expense), c => per(c).Expenses),
+                    new KeyValuePair<string, Func<string, decimal>>(Loc.T("Profit"), c => per(c).Profit)
+                };
+                CurHost.Content = Ui.CurrencyTable(Loc.T("ByCurrency") + " · " + periodName, codes, cols);
+                CurHost.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                CurHost.Content = null;
+                CurHost.Visibility = Visibility.Collapsed;
+            }
 
             // monthly table (all shown currencies) + one pair of charts per currency
             var tot = new Dictionary<string, Totals[]>();
@@ -237,11 +273,13 @@ namespace SOM
                     income[m - 1] = (double)arr[m].Income; prepay[m - 1] = (double)arr[m].Prepayments;
                     expense[m - 1] = (double)arr[m].Expenses; profit[m - 1] = (double)arr[m].Profit;
                 }
-                var h1 = new TextBlock { Text = Loc.T("ChartIncomeExpenses") + " — " + cc, Style = (Style)FindResource("Head") };
-                var c1 = new BarChart { Height = 240, Margin = new Thickness(0, 0, 0, 6) };
-                var h2 = new TextBlock { Text = Loc.T("ChartProfit") + " — " + cc, Style = (Style)FindResource("Head") };
-                var c2 = new BarChart { Height = 200, Margin = new Thickness(0, 0, 0, 6) };
-                ChartsHost.Children.Add(h1); ChartsHost.Children.Add(c1); ChartsHost.Children.Add(h2); ChartsHost.Children.Add(c2);
+                var c1 = new BarChart { Height = 240 };
+                var c2 = new BarChart { Height = 200 };
+                var card1 = Ui.CardPanel(c1, Loc.T("ChartIncomeExpenses") + " — " + cc);
+                var card2 = Ui.CardPanel(c2, Loc.T("ChartProfit") + " — " + cc);
+                card1.Margin = new Thickness(0, 0, 0, 14);
+                card2.Margin = new Thickness(0, 0, 0, 14);
+                ChartsHost.Children.Add(card1); ChartsHost.Children.Add(card2);
                 c1.SetData(labels, new List<ChartSeries>
                 {
                     new ChartSeries { Name = Loc.Kind(EntryKind.Income), Color = Ui.B("SuccessBrush"), Values = income },
@@ -267,16 +305,16 @@ namespace SOM
             var orders = db.Orders.Where(o => Money.Visible(o.Currency)).ToList();
             var done = orders.Where(o => o.Status == OrderStatus.Done).ToList();
             var active = orders.Where(Logic.IsActive).ToList();
-            CardsAnalytics.Children.Add(Ui.Card(Loc.T("TotalOrders"), orders.Count.ToString()));
-            CardsAnalytics.Children.Add(Ui.Card(Loc.T("CompletedOrders"), done.Count.ToString()));
-            CardsAnalytics.Children.Add(Ui.Card(Loc.T("AvgOrder"), M(c =>
+            CardsAnalytics.Children.Add(G(Ui.Card(Loc.T("TotalOrders"), orders.Count.ToString())));
+            CardsAnalytics.Children.Add(G(Ui.Card(Loc.T("CompletedOrders"), done.Count.ToString())));
+            CardsAnalytics.Children.Add(Money4(Loc.T("AvgOrder"), c =>
             {
                 var l = done.Where(o => o.Currency == c).ToList();
                 return l.Count > 0 ? l.Average(o => o.Price) : 0m;
-            })));
-            CardsAnalytics.Children.Add(Ui.Card(Loc.T("Outstanding"), M(c => active.Where(o => o.Currency == c)
-                .Sum(o => Math.Max(0, o.Price - (paid.ContainsKey(o.Id) ? paid[o.Id] : 0))))));
-            CardsAnalytics.Children.Add(Ui.Card(Loc.T("Nav_clients"), db.Clients.Count.ToString()));
+            }));
+            CardsAnalytics.Children.Add(Money4(Loc.T("Outstanding"), c => active.Where(o => o.Currency == c)
+                .Sum(o => Math.Max(0, o.Price - (paid.ContainsKey(o.Id) ? paid[o.Id] : 0)))));
+            CardsAnalytics.Children.Add(G(Ui.Card(Loc.T("Nav_clients"), db.Clients.Count.ToString())));
 
             DgByStatus.ItemsSource = Enum.GetValues(typeof(OrderStatus)).Cast<OrderStatus>().Select(s => new StatusRow
             {
@@ -327,7 +365,7 @@ namespace SOM
                 list.Add(new JournalRow
                 {
                     E = en,
-                    Date = en.Date.ToString("d", Loc.Culture),
+                    Date = Loc.Date(en.Date),
                     Type = Loc.Kind(en.Kind),
                     Kind = en.Kind.ToString(),
                     Amount = Money.Fmt(en.Amount, en.Currency),

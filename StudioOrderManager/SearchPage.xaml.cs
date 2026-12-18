@@ -62,7 +62,7 @@ namespace SOM
                 case "gallery": MainWindow.Instance.Open("gallery", h.Id); break;
                 case "finance": MainWindow.Instance.Open("finance", h.Id); break;
                 case "price": MainWindow.Instance.Open("prices"); break;
-                case "table": MainWindow.Instance.Open("tables", h.Id); break;
+                case "note": MainWindow.Instance.Open("calendar", h.Id); break;
             }
         }
     }

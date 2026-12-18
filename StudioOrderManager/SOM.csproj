@@ -171,6 +171,9 @@
       <SubType>Designer</SubType>
     </Page>
     <Compile Include="Ui.cs" />
+    <Compile Include="Anim.cs" />
+    <Compile Include="NoteWindow.cs" />
+    <Compile Include="ColorPicker.cs" />
     <Compile Include="Dialogs.cs" />
     <Compile Include="BarChart.cs" />
     <Compile Include="TrExtension.cs" />
@@ -183,6 +186,8 @@
   <ItemGroup>
     <Resource Include="Fonts\Roboto-Bold.ttf" />
     <Resource Include="Fonts\Roboto-Regular.ttf" />
+    <Resource Include="Fonts\RobotoMono-Bold.ttf" />
+    <Resource Include="Fonts\RobotoMono-Regular.ttf" />
     <Resource Include="icon.png" />
     <Resource Include="icon.ico" />
   </ItemGroup>

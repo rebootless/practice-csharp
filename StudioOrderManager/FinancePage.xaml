@@ -24,6 +24,7 @@
                     <WrapPanel x:Name="CardsMonth"/>
                     <TextBlock x:Name="HdYear" Style="{StaticResource Head}"/>
                     <WrapPanel x:Name="CardsYear"/>
+                    <ContentControl x:Name="CurHost" Margin="0,0,0,14" IsTabStop="False"/>
 
                     <StackPanel x:Name="ChartsHost"/>
 

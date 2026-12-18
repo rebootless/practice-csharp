@@ -94,6 +94,7 @@ namespace SOM
             DpDeadline.SelectedDate = o.Deadline;
             DpStart.SelectedDate = o.StartDate;
             DpEnd.SelectedDate = o.EndDate;
+            CpColor.Hex = o.Color;
             TbPrice.Text = o.Price > 0 ? o.Price.ToString("0.##", Loc.Culture) : "";
             TbDesc.Text = o.Description;
 
@@ -176,7 +177,7 @@ namespace SOM
             DgPay.ItemsSource = pays.OrderBy(p => p.Date).Select(p => new PayRow
             {
                 E = p,
-                Date = p.Date.ToString("d", Loc.Culture),
+                Date = Loc.Date(p.Date),
                 Kind = Loc.Kind(p.Kind),
                 Amount = Money.Fmt(p.Amount, Cur),
                 Note = p.Note
@@ -298,7 +299,17 @@ namespace SOM
                 return;
             }
 
+            var start = DpStart.SelectedDate;
+            var endD = DpEnd.SelectedDate;
+            if (start.HasValue && endD.HasValue && endD.Value.Date < start.Value.Date)
+            {
+                Dialogs.Info(this, Loc.T("EndBeforeStart"));
+                DpEnd.Focus();
+                return;
+            }
+
             var db = Store.Data;
+            var previousStatus = order.Status;
             order.Title = title;
             order.ClientId = Logic.ClientIdForName(CbClient.Text);
             order.WorkType = TbType.Text.Trim();
@@ -310,7 +321,10 @@ namespace SOM
             order.StartDate = DpStart.SelectedDate.HasValue ? (DateTime?)DpStart.SelectedDate.Value.Date : null;
             order.EndDate = DpEnd.SelectedDate.HasValue ? (DateTime?)DpEnd.SelectedDate.Value.Date : null;
             order.Status = (OrderStatus)CbStatus.SelectedValue;
+            order.Color = CpColor.Hex;
             order.Links = new List<string>(links);
+            // keep dates and status consistent: started work gets a start date, finished work an end date
+            Logic.SyncDatesWithStatus(order, previousStatus, DateTime.Today);
 
             if (isNew) db.Orders.Add(order);
             else

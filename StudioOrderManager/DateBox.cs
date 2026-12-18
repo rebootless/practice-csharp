@@ -44,6 +44,7 @@ namespace SOM
             popup.Placement = PlacementMode.Bottom;
             popup.StaysOpen = false;
             popup.AllowsTransparency = true;
+            popup.PopupAnimation = PopupAnimation.Fade;
             popup.Child = popupBorder;
             Children.Add(popup);
         }
@@ -54,7 +55,7 @@ namespace SOM
             set
             {
                 selected = value.HasValue ? (DateTime?)value.Value.Date : null;
-                box.Text = selected.HasValue ? selected.Value.ToString("d", Loc.Culture) : "";
+                box.Text = selected.HasValue ? Loc.Date(selected.Value) : "";
             }
         }
 
@@ -70,7 +71,7 @@ namespace SOM
             string t = box.Text.Trim();
             if (t.Length == 0) { SetDate(null); return; }
             DateTime d;
-            if (DateTime.TryParse(t, Loc.Culture, DateTimeStyles.None, out d)) SetDate(d);
+            if (Loc.TryParseDate(t, out d)) SetDate(d);
             else SelectedDate = selected;   // invalid text: restore previous value
         }
 
@@ -162,7 +163,7 @@ namespace SOM
             popupBorder.Background = Theme.B("SurfaceBrush");
             popupBorder.BorderBrush = Theme.B("LineBrush");
             popupBorder.BorderThickness = new Thickness(1);
-            popupBorder.CornerRadius = new CornerRadius(8);
+            popupBorder.CornerRadius = new CornerRadius(14);
             popupBorder.Padding = new Thickness(12);
             popupBorder.Margin = new Thickness(0, 4, 8, 8);
             popupBorder.TextElementForeground();

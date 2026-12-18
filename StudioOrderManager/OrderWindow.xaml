@@ -55,6 +55,8 @@
                             <som:DateBox x:Name="DpEnd"/>
                         </StackPanel>
                     </Grid>
+                    <TextBlock Text="{som:Tr OrderColor}" Style="{StaticResource Lbl}"/>
+                    <som:ColorPicker x:Name="CpColor"/>
                     <TextBlock x:Name="LblPrice" Style="{StaticResource Lbl}"/>
                     <Grid>
                         <Grid.ColumnDefinitions>

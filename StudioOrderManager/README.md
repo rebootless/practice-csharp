@@ -1,6 +1,6 @@
 # SOM - Studio Order Manager
 
-Version 1.0.1.2. Desktop order manager for a creative studio. C# / WPF, .NET Framework 4.8. Windows 7 SP1 - 11. UI languages: EN (default) / RU.
+Version 1.0.2.0. Desktop order manager for a creative studio. C# / WPF, .NET Framework 4.8. Windows 7 SP1 - 11. UI languages: EN (default) / RU.
 
 ## Build (Visual Studio 2019)
 1. Install the ".NET desktop development" workload (with the .NET Framework 4.8 targeting pack).

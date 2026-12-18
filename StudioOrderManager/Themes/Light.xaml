@@ -1,51 +1,69 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Light theme: brushes only. All styles refer to them with DynamicResource. -->
-    <SolidColorBrush x:Key="BgBrush" Color="#FFF4F5F9"/>
+    <SolidColorBrush x:Key="BgBrush" Color="#FFF3F4F7"/>
     <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFFFF"/>
-    <SolidColorBrush x:Key="Surface2Brush" Color="#FFEEF0F6"/>
-    <SolidColorBrush x:Key="LineBrush" Color="#FFDDE1EA"/>
-    <SolidColorBrush x:Key="TextBrush" Color="#FF1E2330"/>
-    <SolidColorBrush x:Key="MutedBrush" Color="#FF677088"/>
-    <SolidColorBrush x:Key="AccentBrush" Color="#FF3F5BD9"/>
-    <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF3550C4"/>
-    <SolidColorBrush x:Key="AccentPressedBrush" Color="#FF2C44A8"/>
+    <SolidColorBrush x:Key="Surface2Brush" Color="#FFEEF0F4"/>
+    <SolidColorBrush x:Key="LineBrush" Color="#FFE2E5EB"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#FF111114"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#FF5F6575"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF2F55E8"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF2447CC"/>
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#FF1D3AA8"/>
     <SolidColorBrush x:Key="AccentTextBrush" Color="#FFFFFFFF"/>
-    <SolidColorBrush x:Key="AccentFgBrush" Color="#FF3F5BD9"/>
-    <SolidColorBrush x:Key="AccentSoftBrush" Color="#FFE3E8FD"/>
-    <SolidColorBrush x:Key="DangerBrush" Color="#FFD32F2F"/>
-    <SolidColorBrush x:Key="SuccessBrush" Color="#FF2E7D32"/>
-    <SolidColorBrush x:Key="WarnBrush" Color="#FFED6C02"/>
+    <SolidColorBrush x:Key="AccentFgBrush" Color="#FF2A4BB5"/>
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#FFE4EAFF"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#FFC42B30"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#FF17794A"/>
+    <SolidColorBrush x:Key="WarnBrush" Color="#FF9A3F05"/>
     <SolidColorBrush x:Key="InputBgBrush" Color="#FFFFFFFF"/>
-    <SolidColorBrush x:Key="OverdueBgBrush" Color="#FFFDE3E3"/>
-    <SolidColorBrush x:Key="TodayBgBrush" Color="#FFFDEBD3"/>
-    <SolidColorBrush x:Key="SoonBgBrush" Color="#FFFFF5CC"/>
-    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#FFC5CAD6"/>
-    <SolidColorBrush x:Key="SelectionBgBrush" Color="#FFE3E8FD"/>
+    <SolidColorBrush x:Key="OverdueBgBrush" Color="#FFFADADA"/>
+    <SolidColorBrush x:Key="TodayBgBrush" Color="#FFFFE8CC"/>
+    <SolidColorBrush x:Key="SoonBgBrush" Color="#FFE4EAFF"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#FFC9CDD8"/>
+    <SolidColorBrush x:Key="SelectionBgBrush" Color="#FFE4EAFF"/>
+    <SolidColorBrush x:Key="PillBrush" Color="#FF111114"/>
+    <SolidColorBrush x:Key="PillTextBrush" Color="#FFFFFFFF"/>
     <SolidColorBrush x:Key="ChipNeutralBgBrush" Color="#FFE8EAF0"/>
     <SolidColorBrush x:Key="ChipNeutralFgBrush" Color="#FF4A5368"/>
-    <SolidColorBrush x:Key="ChipBlueBgBrush" Color="#FFDCE6FF"/>
+    <SolidColorBrush x:Key="ChipBlueBgBrush" Color="#FFE4EAFF"/>
     <SolidColorBrush x:Key="ChipBlueFgBrush" Color="#FF2A4BB5"/>
     <SolidColorBrush x:Key="ChipPurpleBgBrush" Color="#FFEBDDFB"/>
     <SolidColorBrush x:Key="ChipPurpleFgBrush" Color="#FF6A3BB0"/>
     <SolidColorBrush x:Key="ChipOrangeBgBrush" Color="#FFFFE8CC"/>
-    <SolidColorBrush x:Key="ChipOrangeFgBrush" Color="#FFB45309"/>
+    <SolidColorBrush x:Key="ChipOrangeFgBrush" Color="#FF9A3F05"/>
     <SolidColorBrush x:Key="ChipGreenBgBrush" Color="#FFD9F2DD"/>
     <SolidColorBrush x:Key="ChipGreenFgBrush" Color="#FF1F6B2D"/>
     <SolidColorBrush x:Key="ChipRedBgBrush" Color="#FFFADADA"/>
     <SolidColorBrush x:Key="ChipRedFgBrush" Color="#FFA32626"/>
+    <!-- tiles (dashboard cards, chart series): the same bright colours in both themes -->
+    <SolidColorBrush x:Key="TileBlueBrush" Color="#FF2F55E8"/>
+    <SolidColorBrush x:Key="TileCyanBrush" Color="#FF7CC8F2"/>
+    <SolidColorBrush x:Key="TileLilacBrush" Color="#FFC9B7F5"/>
+    <SolidColorBrush x:Key="TileOrangeBrush" Color="#FFFF6B2B"/>
+    <SolidColorBrush x:Key="TileYellowBrush" Color="#FFF2C230"/>
+    <SolidColorBrush x:Key="TileInkBrush" Color="#FF0E0E10"/>
+    <!-- calendar: work phases and deadline heat map -->
+    <SolidColorBrush x:Key="PhaseRedBrush" Color="#FFE5484D"/>
+    <SolidColorBrush x:Key="PhaseYellowBrush" Color="#FFEAB308"/>
+    <SolidColorBrush x:Key="PhaseGreenBrush" Color="#FF2FA36B"/>
+    <SolidColorBrush x:Key="PhaseGreyBrush" Color="#FF9AA0AE"/>
+    <SolidColorBrush x:Key="Heat1Brush" Color="#FFFFE3D2"/>
+    <SolidColorBrush x:Key="Heat2Brush" Color="#FFFFB98F"/>
+    <SolidColorBrush x:Key="Heat3Brush" Color="#FFFF8A4C"/>
+    <SolidColorBrush x:Key="HeatOverdueBrush" Color="#FFF4B4B7"/>
     <!-- system brush overrides so default template parts follow the theme -->
     <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#FFFFFFFF"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#FFFFFFFF"/>
-    <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#FF1E2330"/>
-    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#FF1E2330"/>
-    <SolidColorBrush x:Key="{x:Static SystemColors.GrayTextBrushKey}" Color="#FF677088"/>
-    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#FF3F5BD9"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#FF111114"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#FF111114"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.GrayTextBrushKey}" Color="#FF5F6575"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#FF2F55E8"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FFFFFFFF"/>
-    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#FFE3E8FD"/>
-    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#FF1E2330"/>
-    <SolidColorBrush x:Key="{x:Static SystemColors.ControlLightBrushKey}" Color="#FFEEF0F6"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#FFE4EAFF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#FF111114"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlLightBrushKey}" Color="#FFEEF0F4"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.ControlLightLightBrushKey}" Color="#FFFFFFFF"/>
-    <SolidColorBrush x:Key="{x:Static SystemColors.ControlDarkBrushKey}" Color="#FFDDE1EA"/>
-    <SolidColorBrush x:Key="{x:Static SystemColors.ControlDarkDarkBrushKey}" Color="#FF677088"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlDarkBrushKey}" Color="#FFE2E5EB"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlDarkDarkBrushKey}" Color="#FF5F6575"/>
 </ResourceDictionary>

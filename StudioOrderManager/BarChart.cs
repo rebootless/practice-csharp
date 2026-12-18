@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace SOM
 {
@@ -17,6 +18,33 @@ namespace SOM
     /// <summary>Minimal grouped bar chart (no third-party libraries).</summary>
     public class BarChart : FrameworkElement
     {
+        /// <summary>0..1: bars grow from the zero line when new data arrives.</summary>
+        public static readonly DependencyProperty RevealProperty =
+            DependencyProperty.Register("Reveal", typeof(double), typeof(BarChart),
+                new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender));
+
+        public double Reveal
+        {
+            get { return (double)GetValue(RevealProperty); }
+            set { SetValue(RevealProperty, value); }
+        }
+
+        static Typeface text, mono;
+
+        static Typeface Face(bool monospace)
+        {
+            try
+            {
+                if (monospace) { if (mono == null) mono = new Typeface(new FontFamily(new Uri("pack://application:,,,/Fonts/"), "./#Roboto Mono"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal); return mono; }
+                if (text == null) text = new Typeface(new FontFamily(new Uri("pack://application:,,,/Fonts/"), "./#Roboto"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+                return text;
+            }
+            catch
+            {
+                return new Typeface(SystemFonts.MessageFontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+            }
+        }
+
         string[] labels = new string[0];
         List<ChartSeries> series = new List<ChartSeries>();
 
@@ -24,13 +52,15 @@ namespace SOM
         {
             this.labels = labels;
             this.series = series;
-            InvalidateVisual();
+            if (Anim.Enabled && series.Count > 0)
+                BeginAnimation(RevealProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(520)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            else
+                InvalidateVisual();
         }
 
-        FormattedText Text(string s, double size, Brush brush)
+        FormattedText Text(string s, double size, Brush brush, bool monospace = false)
         {
-            return new FormattedText(s, Loc.Culture, FlowDirection.LeftToRight,
-                new Typeface(SystemFonts.MessageFontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal),
+            return new FormattedText(s, Loc.Culture, FlowDirection.LeftToRight, Face(monospace),
                 size, brush, VisualTreeHelper.GetDpi(this).PixelsPerDip);
         }
 
@@ -68,7 +98,7 @@ namespace SOM
             {
                 double y = Math.Round(yOf(v)) + 0.5;
                 dc.DrawLine(Math.Abs(v) < step / 1000 ? axisPen : gridPen, new Point(left, y), new Point(left + plotW, y));
-                var t = Text(Money.Num((decimal)v), 11, Theme.B("MutedBrush"));
+                var t = Text(Money.Num((decimal)v), 10, Theme.B("MutedBrush"), true);
                 dc.DrawText(t, new Point(left - 6 - t.Width, y - t.Height / 2));
             }
 
@@ -82,13 +112,13 @@ namespace SOM
                 {
                     double v = g < series[i].Values.Length ? series[i].Values[g] : 0;
                     double x = left + g * groupW + groupW * 0.12 + i * barW;
-                    double y1 = yOf(v);
+                    double y1 = zeroY + (yOf(v) - zeroY) * Math.Max(0, Math.Min(1, Reveal));
                     double top1 = Math.Min(zeroY, y1);
                     double hh = Math.Max(Math.Abs(y1 - zeroY), v == 0 ? 0 : 1);
                     Brush b = (v < 0 && series[i].NegativeColor != null) ? series[i].NegativeColor : series[i].Color;
-                    if (hh > 0) dc.DrawRectangle(b, null, new Rect(x, top1, Math.Max(barW - 1, 1), hh));
+                    if (hh > 0) dc.DrawRoundedRectangle(b, null, new Rect(x, top1, Math.Max(barW - 2, 1), hh), Math.Min(4, hh / 2), Math.Min(4, hh / 2));
                 }
-                var lt = Text(labels[g], 11, Theme.B("TextBrush"));
+                var lt = Text(labels[g], 11, Theme.B("MutedBrush"));
                 dc.DrawText(lt, new Point(left + g * groupW + (groupW - lt.Width) / 2, h - bottom + 4));
             }
 
