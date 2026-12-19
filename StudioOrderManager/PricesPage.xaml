@@ -7,7 +7,6 @@
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
             <Button Style="{StaticResource BtnPrimary}" som:Icons.Data="{StaticResource IconPlus}" x:Name="BtnAdd" Click="Add_Click"/>
             <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconTableRowRemove}" x:Name="BtnDel" Click="Del_Click"/>
-            <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconDownload}" x:Name="BtnCsv" Click="Csv_Click"/>
         </StackPanel>
         <TextBlock x:Name="TxtHint" DockPanel.Dock="Bottom" Margin="0,6,0,0" Foreground="{DynamicResource MutedBrush}"/>
         <DataGrid x:Name="Dg" Style="{StaticResource Grid}" IsReadOnly="False" PreviewKeyDown="Dg_PreviewKeyDown"

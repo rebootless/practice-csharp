@@ -173,6 +173,7 @@
     <Compile Include="Ui.cs" />
     <Compile Include="Anim.cs" />
     <Compile Include="NoteWindow.cs" />
+    <Compile Include="PriceWindow.cs" />
     <Compile Include="ColorPicker.cs" />
     <Compile Include="Dialogs.cs" />
     <Compile Include="BarChart.cs" />

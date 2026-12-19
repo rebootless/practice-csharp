@@ -24,20 +24,16 @@
                     <TextBlock Text="{som:Tr Client}" Style="{StaticResource Lbl}"/>
                     <ComboBox x:Name="CbClient" IsEditable="True"/>
                     <TextBlock Text="{som:Tr WorkType}" Style="{StaticResource Lbl}"/>
-                    <TextBox x:Name="TbType"/>
+                    <ComboBox x:Name="CbType" DisplayMemberPath="Text" SelectionChanged="Type_Changed"/>
                     <Grid Margin="0,0,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="10"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
+                        <StackPanel Grid.Column="0" Grid.ColumnSpan="3">
                             <TextBlock Text="{som:Tr Status}" Style="{StaticResource Lbl}"/>
                             <ComboBox x:Name="CbStatus" DisplayMemberPath="Text" SelectedValuePath="Value"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Text="{som:Tr Deadline}" Style="{StaticResource Lbl}"/>
-                            <som:DateBox x:Name="DpDeadline"/>
                         </StackPanel>
                     </Grid>
                     <Grid>

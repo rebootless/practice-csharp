@@ -4,8 +4,6 @@
              xmlns:som="clr-namespace:SOM">
     <DockPanel>
         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-            <TextBlock Text="{som:Tr Search}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-            <TextBox x:Name="TbSearch" Width="220" Margin="0,0,10,0" VerticalContentAlignment="Center" TextChanged="Filter_Changed"/>
             <ComboBox x:Name="CbStatus" Width="170" Margin="0,0,10,0" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Filter_Changed"/>
             <CheckBox x:Name="ChkUnpaid" VerticalAlignment="Center" Margin="0,0,16,0" Click="Filter_Changed" Content="{som:Tr OnlyUnpaid}"/>
             <Button Style="{StaticResource BtnPrimary}" som:Icons.Data="{StaticResource IconClipboardPlus}" x:Name="BtnNew" Click="New_Click"/>

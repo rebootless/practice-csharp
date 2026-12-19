@@ -89,9 +89,8 @@ namespace SOM
             // fields
             TbTitle.Text = o.Title;
             CbClient.Text = Logic.ClientName(o.ClientId);
-            TbType.Text = o.WorkType;
+            FillServices(o.WorkType, null);
             CbStatus.SelectedValue = o.Status;
-            DpDeadline.SelectedDate = o.Deadline;
             DpStart.SelectedDate = o.StartDate;
             DpEnd.SelectedDate = o.EndDate;
             CpColor.Hex = o.Color;
@@ -108,6 +107,64 @@ namespace SOM
                 if (DialogResult != true)
                     foreach (var f in addedFiles) Store.DeleteStoredFile(f);
             };
+        }
+
+        // ---------- service (from the price list) ----------
+
+        class ServiceOpt
+        {
+            public string Text { get; set; }
+            public string Name;
+            public PriceItem P;
+            public bool IsNew;
+            public override string ToString() { return Text; }
+        }
+
+        string currentType = "";
+        bool loadingType;
+
+        void FillServices(string select, PriceItem pick)
+        {
+            var items = new List<ServiceOpt> { new ServiceOpt { Text = Loc.T("NoService"), Name = "" } };
+            foreach (var p in Store.Data.Prices.Where(x => !string.IsNullOrWhiteSpace(x.Name)).OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase))
+                items.Add(new ServiceOpt
+                {
+                    P = p, Name = p.Name.Trim(),
+                    Text = p.Name.Trim() + (string.IsNullOrWhiteSpace(p.Format) ? "" : " \u00B7 " + p.Format.Trim()) + " \u2014 " + Money.Fmt(p.Price, p.Currency)
+                });
+            select = select ?? "";
+            if (select.Length > 0 && !items.Any(i => i.Name == select)) items.Insert(1, new ServiceOpt { Name = select, Text = select });   // value of an old order that is not in the price list
+            items.Add(new ServiceOpt { IsNew = true, Text = Loc.T("NewPriceItem") });
+            loadingType = true;
+            CbType.ItemsSource = items;
+            CbType.SelectedItem = (pick != null ? items.FirstOrDefault(i => i.P == pick) : null) ?? items.FirstOrDefault(i => !i.IsNew && i.Name == select) ?? items[0];
+            currentType = ((ServiceOpt)CbType.SelectedItem).Name;
+            loadingType = false;
+        }
+
+        void ApplyPrice(PriceItem p)
+        {
+            // the order keeps its own copy of the price: later edits in the price list never touch it
+            if (pays != null && pays.Count > 0 && p.Currency != Cur) return;
+            if (pays == null || pays.Count == 0) CbCurrency.SelectedItem = p.Currency;
+            TbPrice.Text = p.Price > 0 ? p.Price.ToString("0.##", Loc.Culture) : "";
+        }
+
+        void Type_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (loadingType) return;
+            var o = CbType.SelectedItem as ServiceOpt;
+            if (o == null) return;
+            if (o.IsNew)
+            {
+                var np = PriceWindow.Create(this);
+                if (np == null) { FillServices(currentType, null); return; }
+                FillServices(np.Name, np);
+                ApplyPrice(np);
+                return;
+            }
+            currentType = o.Name;
+            if (o.P != null) ApplyPrice(o.P);
         }
 
         string Cur { get { return (string)CbCurrency.SelectedItem ?? Money.Def; } }
@@ -309,22 +366,18 @@ namespace SOM
             }
 
             var db = Store.Data;
-            var previousStatus = order.Status;
             order.Title = title;
             order.ClientId = Logic.ClientIdForName(CbClient.Text);
-            order.WorkType = TbType.Text.Trim();
+            order.WorkType = currentType ?? "";
             order.Description = TbDesc.Text.Trim();
             order.Price = price;
             order.Currency = Cur;
             foreach (var p in pays) p.Currency = Cur;
-            order.Deadline = DpDeadline.SelectedDate.HasValue ? (DateTime?)DpDeadline.SelectedDate.Value.Date : null;
             order.StartDate = DpStart.SelectedDate.HasValue ? (DateTime?)DpStart.SelectedDate.Value.Date : null;
             order.EndDate = DpEnd.SelectedDate.HasValue ? (DateTime?)DpEnd.SelectedDate.Value.Date : null;
             order.Status = (OrderStatus)CbStatus.SelectedValue;
             order.Color = CpColor.Hex;
             order.Links = new List<string>(links);
-            // keep dates and status consistent: started work gets a start date, finished work an end date
-            Logic.SyncDatesWithStatus(order, previousStatus, DateTime.Today);
 
             if (isNew) db.Orders.Add(order);
             else

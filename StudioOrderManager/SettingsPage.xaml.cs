@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -32,10 +34,8 @@ namespace SOM
             CbCur.ItemsSource = cur;
             CbCur.SelectedValue = s.Currency;
 
-            var days = new List<Opt>();
-            for (int d = 0; d <= 14; d++) days.Add(new Opt(Loc.F("DaysBefore", d), d));
-            CbDays.ItemsSource = days;
-            CbDays.SelectedValue = s.ReminderDays;
+            TbDays.Text = s.ReminderDays.ToString();
+            TxtDaysUnit.Text = Loc.T("DaysBeforeUnit");
 
             TbPath.Text = Store.DataDir;
             BtnFolder.Content = Loc.T("OpenDataFolder");
@@ -77,11 +77,25 @@ namespace SOM
             Store.Save();
         }
 
-        void Days_Changed(object sender, SelectionChangedEventArgs e)
+        void Days_Input(object sender, System.Windows.Input.TextCompositionEventArgs e)
         {
-            if (!ready || CbDays.SelectedValue == null) return;
-            Store.Data.Settings.ReminderDays = (int)CbDays.SelectedValue;
+            e.Handled = !e.Text.All(char.IsDigit);
+        }
+
+        /// <summary>The user types the number of days; it only controls when deadline reminders start (0-365).</summary>
+        void Days_Changed(object sender, TextChangedEventArgs e)
+        {
+            int v;
+            if (!ready || !int.TryParse(TbDays.Text, out v)) return;
+            v = Math.Max(0, Math.Min(365, v));
+            if (Store.Data.Settings.ReminderDays == v) return;
+            Store.Data.Settings.ReminderDays = v;
             Store.Save();
+        }
+
+        void Days_LostFocus(object sender, RoutedEventArgs e)
+        {
+            TbDays.Text = Store.Data.Settings.ReminderDays.ToString();
         }
 
         void Folder_Click(object sender, RoutedEventArgs e)

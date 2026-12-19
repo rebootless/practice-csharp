@@ -51,6 +51,7 @@ namespace SOM
                     db.Normalize();
                     Data = db;
                 }
+                CleanLegacy();
             }
             catch (Exception ex)
             {
@@ -62,8 +63,28 @@ namespace SOM
             }
         }
 
+        /// <summary>One-time tidy-up of data left by old versions (no backups): unreferenced attachment files, blank notes, stale reminder keys.</summary>
+        static void CleanLegacy()
+        {
+            bool old = Data.Version < Database.CurrentVersion;
+            bool blankNotes = Data.Notes.Exists(n => string.IsNullOrWhiteSpace(n.Text));
+            bool dismissed = Logic.PruneDismissed();
+            if (old)
+            {
+                var used = new System.Collections.Generic.HashSet<string>(
+                    System.Linq.Enumerable.Select(Data.Gallery, g => g.StoredName ?? ""), StringComparer.OrdinalIgnoreCase);
+                foreach (var file in Directory.GetFiles(AttachmentsDir))
+                    if (!used.Contains(Path.GetFileName(file))) { try { File.Delete(file); } catch { } }
+            }
+            if (!old && !blankNotes && !dismissed) return;
+            Data.Notes.RemoveAll(n => string.IsNullOrWhiteSpace(n.Text));
+            Data.Version = Database.CurrentVersion;
+            try { Save(); } catch { }
+        }
+
         public static void Save()
         {
+            Logic.PruneDismissed();
             byte[] bytes;
             using (var ms = new MemoryStream())
             {

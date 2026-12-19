@@ -34,7 +34,6 @@ namespace SOM
             string selectedId = SelectedOrder() == null ? null : SelectedOrder().Id;
             var today = DateTime.Today;
             var paid = Logic.PaidMap();
-            var tokens = TbSearch.Text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             object st = CbStatus.SelectedValue;
 
             var rows = new List<OrderRow>();
@@ -42,14 +41,6 @@ namespace SOM
             {
                 if (!Money.Visible(o.Currency)) continue;
                 if (st is OrderStatus && o.Status != (OrderStatus)st) continue;
-                if (tokens.Length > 0)
-                {
-                    string h = o.Title + " " + o.WorkType + " " + o.Description + " " + Logic.ClientName(o.ClientId) + " " + Loc.Status(o.Status);
-                    bool all = true;
-                    foreach (var t in tokens)
-                        if (h.IndexOf(t, StringComparison.CurrentCultureIgnoreCase) < 0) { all = false; break; }
-                    if (!all) continue;
-                }
                 var r = OrderRow.From(o, paid, today);
                 if (ChkUnpaid.IsChecked == true && (r.RemainingNum <= 0 || o.Status == OrderStatus.Cancelled)) continue;
                 rows.Add(r);

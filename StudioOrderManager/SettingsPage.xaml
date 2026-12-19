@@ -19,7 +19,10 @@
             <ComboBox x:Name="CbCur" Width="260" HorizontalAlignment="Left" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Cur_Changed"/>
 
             <TextBlock Text="{som:Tr ReminderDays}" Style="{StaticResource Lbl}"/>
-            <ComboBox x:Name="CbDays" Width="260" HorizontalAlignment="Left" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Days_Changed"/>
+            <StackPanel Orientation="Horizontal">
+                <TextBox x:Name="TbDays" Width="70" MaxLength="3" PreviewTextInput="Days_Input" TextChanged="Days_Changed" LostFocus="Days_LostFocus"/>
+                <TextBlock x:Name="TxtDaysUnit" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="{DynamicResource MutedBrush}"/>
+            </StackPanel>
 
             <TextBlock Text="{som:Tr DataFolder}" Style="{StaticResource Head}" Margin="0,22,0,4"/>
             <TextBox x:Name="TbPath" IsReadOnly="True"/>

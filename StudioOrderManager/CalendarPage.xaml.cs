@@ -63,9 +63,7 @@ namespace SOM
             Legend.Children.Add(LegendBadge(WorkPhase.InProgress, Loc.T("Phase_InProgress")));
             Legend.Children.Add(LegendBadge(WorkPhase.Finished, Loc.T("Phase_Finished")));
             Legend.Children.Add(LegendBadge(WorkPhase.Cancelled, Loc.T("Phase_Cancelled")));
-            Legend.Children.Add(LegendUrgency(3, Loc.T("Overdue")));
-            Legend.Children.Add(LegendUrgency(2, Loc.T("DueToday")));
-            Legend.Children.Add(LegendUrgency(1, Loc.F("DueWithin", Store.Data.Settings.ReminderDays)));
+            Legend.Children.Add(LegendDeadline(Loc.T("Deadline")));
         }
 
         static UIElement LegendBadge(WorkPhase ph, string text)
@@ -76,10 +74,10 @@ namespace SOM
             return p;
         }
 
-        static UIElement LegendUrgency(int n, string text)
+        static UIElement LegendDeadline(string text)
         {
             var p = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 16, 2) };
-            p.Children.Add(Ui.UrgencyBadge(n, 18));
+            p.Children.Add(Ui.DeadlineMark(18));
             p.Children.Add(new TextBlock { Text = text, Margin = new Thickness(6, 0, 0, 0), FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
             return p;
         }
@@ -112,7 +110,8 @@ namespace SOM
             var paid = Logic.PaidMap();
             DgAttention.ItemsSource = Store.Data.Orders
                 .Where(o => Money.Visible(o.Currency))
-                .Where(o => { var s = Logic.StateOf(o, today); return s == DeadlineState.Overdue || s == DeadlineState.Today || s == DeadlineState.Soon; })
+                .Where(o => Logic.IsOverdue(o, today)
+                            || (Logic.IsActive(o) && o.Deadline.HasValue && o.Deadline.Value.Year == month.Year && o.Deadline.Value.Month == month.Month))
                 .OrderBy(o => o.Deadline.Value)
                 .Select(o => OrderRow.From(o, paid, today)).ToList();
 
@@ -224,7 +223,7 @@ namespace SOM
                 Brush fg = hasColor ? Ui.BestFg(fill) : Ui.B("TextBrush");
                 var label = new TextBlock
                 {
-                    Text = o.Title, Foreground = fg, FontSize = 11.5, FontWeight = FontWeights.SemiBold,
+                    Text = it.Left ? "" : o.Title, Foreground = fg, FontSize = 11.5, FontWeight = FontWeights.SemiBold,   // title only on the segment where the bar starts
                     TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(9, 0, 4, 0)
                 };
                 var dock = new DockPanel { LastChildFill = true };
@@ -267,24 +266,17 @@ namespace SOM
 
         UIElement DeadlineMarker(List<Order> list, DateTime today)
         {
-            int rank = 0;
-            foreach (var o in list)
-            {
-                var st = Logic.StateOf(o, today);
-                int r = st == DeadlineState.Overdue ? 3 : st == DeadlineState.Today ? 2 : st == DeadlineState.Soon ? 1 : 0;
-                if (r > rank) rank = r;
-            }
             var sp = new StackPanel
             {
                 Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(0, 9, 8, 0), Cursor = Cursors.Hand, Background = Brushes.Transparent
             };
-            sp.Children.Add(rank > 0 ? Ui.UrgencyBadge(rank, 16) : Ui.Flag(14));
+            sp.Children.Add(Ui.DeadlineMark(16));
             if (list.Count > 1)
                 sp.Children.Add(new TextBlock
                 {
                     Text = "\u00D7" + list.Count, FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(3, 0, 0, 0),
-                    Foreground = rank > 0 ? Ui.B("DangerBrush") : Ui.B("MutedBrush")
+                    Foreground = Ui.B("DangerBrush")
                 });
             sp.ToolTip = string.Join("\n\n", list.Select(o =>
                 Loc.T("Deadline") + ": " + o.Title + "\n" + Logic.ClientName(o.ClientId) + "\n" + Loc.Status(o.Status)));

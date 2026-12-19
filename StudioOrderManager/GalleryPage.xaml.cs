@@ -15,6 +15,7 @@ namespace SOM
         public string Ext { get; set; }
         public string Caption { get; set; }
         public string Sub { get; set; }
+        public string OrderLine { get; set; }   // which order the file belongs to
     }
 
     public partial class GalleryPage : UserControl
@@ -26,7 +27,6 @@ namespace SOM
         {
             InitializeComponent();
             this.selectId = selectId;
-            LblSearch.Text = Loc.T("Search") + ":";
             BtnAdd.Content = Loc.T("AddFiles");
             BtnOpen.Content = Loc.T("Open");
             BtnFolder.Content = Loc.T("ShowInFolder");
@@ -57,7 +57,6 @@ namespace SOM
             if (!ready) return;
             object cat = CbCat.SelectedValue;
             string order = CbOrder.SelectedValue as string ?? "*";
-            var tokens = TbSearch.Text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             string keep = SelectedItem() == null ? selectId : SelectedItem().Id;
 
             var rows = new List<GalleryRow>();
@@ -66,11 +65,6 @@ namespace SOM
                 if (cat is GalleryCategory && g.Category != (GalleryCategory)cat) continue;
                 if (order != "*" && (g.OrderId ?? "") != order) continue;
                 string ot = Logic.OrderTitle(g.OrderId);
-                if (tokens.Length > 0)
-                {
-                    string h = g.FileName + " " + Loc.Cat(g.Category) + " " + ot;
-                    if (!tokens.All(t => h.IndexOf(t, StringComparison.CurrentCultureIgnoreCase) >= 0)) continue;
-                }
                 string path = Store.PathOf(g);
                 rows.Add(new GalleryRow
                 {
@@ -78,7 +72,8 @@ namespace SOM
                     Thumb = Ui.IsImage(g.FileName) && File.Exists(path) ? Ui.Thumb(path, 164) : null,
                     Ext = Path.GetExtension(g.FileName).TrimStart('.').ToUpperInvariant(),
                     Caption = g.FileName,
-                    Sub = Loc.Cat(g.Category) + (ot.Length > 0 ? " · " + ot : "")
+                    Sub = Loc.Cat(g.Category),
+                    OrderLine = ot.Length > 0 ? Loc.T("Order") + ": " + ot : Loc.T("NoOrder")
                 });
             }
             Lb.ItemsSource = rows;

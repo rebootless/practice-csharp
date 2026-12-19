@@ -7,8 +7,6 @@
         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
             <ComboBox x:Name="CbCat" Width="150" Margin="0,0,8,0" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Filter_Changed"/>
             <ComboBox x:Name="CbOrder" Width="220" Margin="0,0,8,0" DisplayMemberPath="Text" SelectedValuePath="Value" SelectionChanged="Filter_Changed"/>
-            <TextBlock x:Name="LblSearch" VerticalAlignment="Center" Margin="0,0,6,0"/>
-            <TextBox x:Name="TbSearch" Width="160" Margin="0,0,14,0" VerticalContentAlignment="Center" TextChanged="Filter_Changed"/>
             <Button Style="{StaticResource BtnPrimary}" som:Icons.Data="{StaticResource IconFilePlus}" x:Name="BtnAdd" Click="Add_Click"/>
             <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconOpenInNew}" x:Name="BtnOpen" Click="Open_Click"/>
             <Button Style="{StaticResource Btn}" som:Icons.Data="{StaticResource IconFolderSearch}" x:Name="BtnFolder" Click="Folder_Click"/>
@@ -33,6 +31,7 @@
                         </Border>
                         <TextBlock Text="{Binding Caption}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" ToolTip="{Binding Caption}"/>
                         <TextBlock Text="{Binding Sub}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedBrush}" FontSize="11"/>
+                        <TextBlock Text="{Binding OrderLine}" TextTrimming="CharacterEllipsis" ToolTip="{Binding OrderLine}" Foreground="{DynamicResource AccentFgBrush}" FontSize="11"/>
                     </StackPanel>
                 </DataTemplate>
             </ListBox.ItemTemplate>

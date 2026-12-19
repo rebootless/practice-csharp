@@ -63,8 +63,7 @@ namespace SOM
             Func<string, Totals> mon = c => Logic.TotalsFor(y, m, null, c);
             Func<string, Totals> yr = c => Logic.TotalsFor(y, null, null, c);
             Func<string, Totals> all = c => Logic.TotalsAll(c);
-            Func<string, decimal> owed = c => active.Where(o => o.Currency == c)
-                .Sum(o => Math.Max(0, o.Price - (paid.ContainsKey(o.Id) ? paid[o.Id] : 0)));
+            Func<string, decimal> owed = c => Logic.Owed(c);
 
             // ---- big tiles ----
             Bento.Children.Clear();
@@ -158,7 +157,7 @@ namespace SOM
                 List<Order> list;
                 byDay.TryGetValue(day, out list);
                 int n = list == null ? 0 : list.Count;
-                bool overdue = list != null && date < today;
+                bool overdue = n > 0 && date < today;   // past deadlines of unfinished orders
                 Brush bg = n == 0 ? Ui.B("Surface2Brush")
                     : overdue ? Ui.B("HeatOverdueBrush")
                     : n == 1 ? Ui.B("Heat1Brush") : n == 2 ? Ui.B("Heat2Brush") : Ui.B("Heat3Brush");
@@ -182,12 +181,10 @@ namespace SOM
 
             // counters (same figures as before: active / overdue / due soon)
             var today0 = today;
-            int overdueCnt = active.Count(o => Logic.StateOf(o, today0) == DeadlineState.Overdue);
-            int soonCnt = active.Count(o => { var s = Logic.StateOf(o, today0); return s == DeadlineState.Today || s == DeadlineState.Soon; });
+            int dueCnt = active.Count(o => Logic.IsOverdue(o, today0));   // overdue; independent of the reminder setting
             var stats = new StackPanel { Margin = new Thickness(26, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             stats.Children.Add(Stat(Loc.T("ActiveOrders"), active.Count.ToString(), null));
-            stats.Children.Add(Stat(Loc.T("Overdue"), overdueCnt.ToString(), overdueCnt > 0 ? Ui.B("DangerBrush") : null));
-            stats.Children.Add(Stat(Loc.T("DueSoon"), soonCnt.ToString(), null));
+            stats.Children.Add(Stat(Loc.T("Overdue"), dueCnt.ToString(), dueCnt > 0 ? Ui.B("DangerBrush") : null));
 
             var host = new Grid();
             host.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });

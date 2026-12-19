@@ -46,6 +46,8 @@ namespace SOM
                 new Report { Key = "clients", Name = Loc.T("Rep_Clients"), Build = ClientsTable },
                 new Report { Key = "types", Name = Loc.T("Rep_WorkTypes"), Build = TypesTable },
                 new Report { Key = "months", Name = Loc.T("Rep_Months"), UsesYear = true, Build = MonthsTable },
+                new Report { Key = "status", Name = Loc.T("Rep_Status"), Build = StatusTable },
+                new Report { Key = "prices", Name = Loc.T("Rep_Prices"), Build = PricesTable },
                 new Report { Key = "journal", Name = Loc.T("Rep_Journal"), UsesYear = true, Build = JournalTable }
             };
             ready = true;
@@ -222,6 +224,30 @@ namespace SOM
                 }
                 t.Row(g.Key.Length == 0 ? Loc.T("OtherType") : g.Key, g.Count().ToString(), Cur(billed), Cur(got));
             }
+            return t;
+        }
+
+        Table StatusTable(int year)
+        {
+            var t = new Table();
+            t.Col(Loc.T("Status")); t.Col(Loc.T("Count"), true); t.Col(Loc.T("Price"), true);
+            var orders = VisibleOrders().ToList();
+            foreach (OrderStatus s in Enum.GetValues(typeof(OrderStatus)))
+            {
+                var sum = new Dictionary<string, decimal>();
+                var list = orders.Where(o => o.Status == s).ToList();
+                foreach (var o in list) Add(sum, o.Currency, o.Price);
+                t.Row(Loc.Status(s), list.Count.ToString(), Cur(sum));
+            }
+            return t;
+        }
+
+        Table PricesTable(int year)
+        {
+            var t = new Table();
+            t.Col(Loc.T("Service")); t.Col(Loc.T("Format")); t.Col(Loc.T("Price"), true); t.Col(Loc.T("Note"));
+            foreach (var p in Store.Data.Prices.Where(x => Money.Visible(x.Currency)).OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase))
+                t.Row(p.Name, p.Format, Money.Fmt(p.Price, p.Currency), p.Note);
             return t;
         }
 

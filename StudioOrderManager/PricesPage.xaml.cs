@@ -17,7 +17,6 @@ namespace SOM
             InitializeComponent();
             BtnAdd.Content = Loc.T("AddRow");
             BtnDel.Content = Loc.T("DeleteRow");
-            BtnCsv.Content = Loc.T("ExportCsv");
             TxtHint.Text = Loc.T("PricesHint");
 
             Dg.Columns.Add(new DataGridTextColumn { EditingElementStyle = (Style)Application.Current.FindResource("CellEditor"), Header = Loc.T("Service"), Binding = new Binding("Name"), Width = new DataGridLength(2, DataGridLengthUnitType.Star) });
@@ -54,15 +53,11 @@ namespace SOM
 
         void Add_Click(object sender, RoutedEventArgs e)
         {
-            var p = new PriceItem();
-            Store.Data.Prices.Add(p);
-            Store.Save();
+            var p = PriceWindow.Create(Ui.Owner);
+            if (p == null) return;
             Bind();
             Dg.SelectedItem = p;
             Dg.ScrollIntoView(p);
-            Dg.CurrentCell = new DataGridCellInfo(p, Dg.Columns[0]);
-            Dg.Focus();
-            Dg.BeginEdit();
         }
 
         void Del_Click(object sender, RoutedEventArgs e)
@@ -90,15 +85,5 @@ namespace SOM
             Bind();
         }
 
-        void Csv_Click(object sender, RoutedEventArgs e)
-        {
-            Dg.CommitEdit(DataGridEditingUnit.Row, true);
-            var rows = Store.Data.Prices.Select(p => (IEnumerable<string>)new[]
-            {
-                p.Name, p.Format, p.Price.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), p.Currency, p.Note
-            }).ToList();
-            Ui.SaveCsv(Ui.Owner, "price-list.csv",
-                new[] { Loc.T("Service"), Loc.T("Format"), Loc.T("Price"), Loc.T("Currency"), Loc.T("Note") }, rows);
-        }
     }
 }

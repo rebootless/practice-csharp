@@ -15,7 +15,7 @@ namespace SOM
         public decimal Profit { get { return Income + Prepayments - Expenses; } }
     }
 
-    public enum NotifKind { Deadline, Start, End, Note }
+    public enum NotifKind { Deadline, Start, Note }
 
     /// <summary>Where an order is in its work cycle: drives the calendar colours.</summary>
     public enum WorkPhase { NotStarted, InProgress, Finished, Cancelled }
@@ -27,14 +27,13 @@ namespace SOM
         public string OrderId;    // order notifications
         public string NoteId;     // note reminders
         public string NoteText;
-        public DeadlineState State;
         public DateTime Deadline;   // the date the notification is about (deadline / start / planned end / note date)
         public int Days;   // negative = overdue
     }
 
     public class SearchHit
     {
-        public string Type;    // order, client, gallery, finance, price, table
+        public string Type;    // order, client, gallery, finance, price, note
         public string Id;
         public string Title;
         public string Detail;
@@ -126,19 +125,39 @@ namespace SOM
             return o.Status != OrderStatus.Done && o.Status != OrderStatus.Cancelled;
         }
 
-        public static DeadlineState StateOf(Order o, DateTime today)
+        /// <summary>The one place that knows how urgent an order is: days until its deadline (negative = overdue); null for finished orders or orders without an end date.</summary>
+        public static int? DaysLeft(Order o, DateTime today)
         {
-            if (!IsActive(o) || !o.Deadline.HasValue) return DeadlineState.None;
-            return StateOfDate(o.Deadline.Value, today);
+            if (!IsActive(o) || !o.Deadline.HasValue) return null;
+            return (o.Deadline.Value.Date - today.Date).Days;
         }
 
-        public static DeadlineState StateOfDate(DateTime date, DateTime today)
+        public static bool IsOverdue(Order o, DateTime today)
         {
-            int days = (date.Date - today.Date).Days;
-            if (days < 0) return DeadlineState.Overdue;
-            if (days == 0) return DeadlineState.Today;
-            if (days <= D.Settings.ReminderDays) return DeadlineState.Soon;
-            return DeadlineState.Later;
+            int? d = DaysLeft(o, today);
+            return d.HasValue && d.Value < 0;
+        }
+
+        /// <summary>What is still owed on active orders in this currency.</summary>
+        public static decimal Owed(string cur)
+        {
+            var paid = PaidMap();
+            return D.Orders.Where(o => IsActive(o) && o.Currency == cur)
+                .Sum(o => Math.Max(0, o.Price - (paid.ContainsKey(o.Id) ? paid[o.Id] : 0)));
+        }
+
+        /// <summary>"3 · Balance due: 120 USD" for the client list.</summary>
+        public static string ClientSummary(string clientId)
+        {
+            var os = D.Orders.Where(o => o.ClientId == clientId).ToList();
+            var paid = PaidMap();
+            var debt = Money.Codes.Select(c => new
+            {
+                C = c,
+                V = os.Where(o => o.Currency == c && o.Status != OrderStatus.Cancelled)
+                      .Sum(o => Math.Max(0, o.Price - (paid.ContainsKey(o.Id) ? paid[o.Id] : 0)))
+            }).Where(x => x.V > 0).Select(x => Money.Fmt(x.V, x.C)).ToList();
+            return os.Count + (debt.Count > 0 ? " · " + Loc.T("ColOwed") + ": " + string.Join(" / ", debt) : "");
         }
 
         public static WorkPhase PhaseOf(Order o)
@@ -152,35 +171,43 @@ namespace SOM
             }
         }
 
-        /// <summary>First and last calendar day of the order's work span (start..end, falling back to the deadline).</summary>
+        /// <summary>First and last calendar day of the order's work span (start..end).</summary>
         public static bool SpanOf(Order o, out DateTime from, out DateTime to)
         {
             from = to = default(DateTime);
-            DateTime? a = o.StartDate ?? o.EndDate ?? o.Deadline;
-            DateTime? b = o.EndDate ?? o.StartDate ?? o.Deadline;
+            DateTime? a = o.StartDate ?? o.EndDate;
+            DateTime? b = o.EndDate ?? o.StartDate;
             if (!a.HasValue || !b.HasValue) return false;
             from = a.Value.Date; to = b.Value.Date;
             if (to < from) { var t = from; from = to; to = t; }
             return true;
         }
 
-        /// <summary>Keeps dates and status consistent when the status changes: started work gets a start date, finished work an end date.</summary>
-        public static void SyncDatesWithStatus(Order o, OrderStatus previous, DateTime today)
-        {
-            if (o.Status == previous) return;
-            if ((o.Status == OrderStatus.InProgress || o.Status == OrderStatus.Review || o.Status == OrderStatus.AwaitingPayment) && !o.StartDate.HasValue)
-                o.StartDate = today.Date;
-            if (o.Status == OrderStatus.Done)
-            {
-                if (!o.EndDate.HasValue) o.EndDate = today.Date;
-                if (!o.StartDate.HasValue) o.StartDate = o.EndDate;
-            }
-            if (o.StartDate.HasValue && o.EndDate.HasValue && o.EndDate.Value < o.StartDate.Value) o.EndDate = o.StartDate;
-        }
-
         static string DateKey(DateTime d) { return d.ToString("yyyyMMdd", CultureInfo.InvariantCulture); }
 
-        /// <summary>Reminders: order deadlines, work that should have started, planned ends, and notes marked "remind".</summary>
+
+        // A dismissal key describes exactly one situation: item + its date + the current reminder window.
+        // Change the date, the window, the status or the note and the key no longer matches -> the reminder is live again.
+        static string Window() { return "|r" + D.Settings.ReminderDays; }
+        static string DeadlineKey(Order o) { return o.Id + "|" + DateKey(o.Deadline.Value) + Window(); }
+        static string StartKey(Order o) { return o.Id + "|S|" + DateKey(o.StartDate.Value) + Window(); }
+        static string NoteKey(CalendarNote n) { return n.Id + "|" + DateKey(n.Date) + Window(); }
+
+        /// <summary>Drops dismissals that no longer match live data (deleted/finished orders, moved dates, old window, old key format). Returns true if anything was removed.</summary>
+        public static bool PruneDismissed()
+        {
+            var valid = new HashSet<string>();
+            foreach (var o in D.Orders)
+            {
+                if (!IsActive(o)) continue;
+                if (o.Deadline.HasValue) valid.Add(DeadlineKey(o));
+                if (o.StartDate.HasValue && o.Status == OrderStatus.New) valid.Add(StartKey(o));
+            }
+            foreach (var n in D.Notes) if (n.Remind) valid.Add(NoteKey(n));
+            return D.Dismissed.RemoveAll(k => !valid.Contains(k)) > 0;
+        }
+
+        /// <summary>Reminders: order deadlines (= end of work), work that should have started, and notes marked "remind".</summary>
         public static List<AppNotification> Notifications(DateTime today)
         {
             var list = new List<AppNotification>();
@@ -190,29 +217,20 @@ namespace SOM
 
                 if (o.Deadline.HasValue)
                 {
-                    var st = StateOfDate(o.Deadline.Value, today);
-                    string key = o.Id + "|" + DateKey(o.Deadline.Value);   // original key format: old dismissals stay valid
-                    if (st != DeadlineState.Later && !D.Dismissed.Contains(key))
-                        list.Add(new AppNotification { Key = key, Kind = NotifKind.Deadline, OrderId = o.Id, State = st,
-                            Deadline = o.Deadline.Value.Date, Days = (o.Deadline.Value.Date - today.Date).Days });
+                    int left = (o.Deadline.Value.Date - today.Date).Days;
+                    string key = DeadlineKey(o);
+                    if (left <= D.Settings.ReminderDays && !D.Dismissed.Contains(key))
+                        list.Add(new AppNotification { Key = key, Kind = NotifKind.Deadline, OrderId = o.Id,
+                            Deadline = o.Deadline.Value.Date, Days = left });
                 }
                 // work not started yet although its start date has come (or is near)
                 if (o.StartDate.HasValue && o.Status == OrderStatus.New)
                 {
-                    var st = StateOfDate(o.StartDate.Value, today);
-                    string key = o.Id + "|S|" + DateKey(o.StartDate.Value);
-                    if (st != DeadlineState.Later && !D.Dismissed.Contains(key))
-                        list.Add(new AppNotification { Key = key, Kind = NotifKind.Start, OrderId = o.Id, State = st,
-                            Deadline = o.StartDate.Value.Date, Days = (o.StartDate.Value.Date - today.Date).Days });
-                }
-                // planned end of the work (skipped when it is the same day as the deadline: one reminder is enough)
-                if (o.EndDate.HasValue && !(o.Deadline.HasValue && o.Deadline.Value.Date == o.EndDate.Value.Date))
-                {
-                    var st = StateOfDate(o.EndDate.Value, today);
-                    string key = o.Id + "|E|" + DateKey(o.EndDate.Value);
-                    if (st != DeadlineState.Later && !D.Dismissed.Contains(key))
-                        list.Add(new AppNotification { Key = key, Kind = NotifKind.End, OrderId = o.Id, State = st,
-                            Deadline = o.EndDate.Value.Date, Days = (o.EndDate.Value.Date - today.Date).Days });
+                    int left = (o.StartDate.Value.Date - today.Date).Days;
+                    string key = StartKey(o);
+                    if (left <= D.Settings.ReminderDays && !D.Dismissed.Contains(key))
+                        list.Add(new AppNotification { Key = key, Kind = NotifKind.Start, OrderId = o.Id,
+                            Deadline = o.StartDate.Value.Date, Days = left });
                 }
             }
             foreach (var n in D.Notes)
@@ -220,10 +238,10 @@ namespace SOM
                 if (!n.Remind) continue;
                 int days = (n.Date.Date - today.Date).Days;
                 if (days < 0 || days > D.Settings.ReminderDays) continue;   // a past note is not a task any more
-                string key = n.Id + "|" + DateKey(n.Date);
+                string key = NoteKey(n);
                 if (D.Dismissed.Contains(key)) continue;
                 list.Add(new AppNotification { Key = key, Kind = NotifKind.Note, NoteId = n.Id, NoteText = n.Text,
-                    State = days == 0 ? DeadlineState.Today : DeadlineState.Soon, Deadline = n.Date.Date, Days = days });
+                    Deadline = n.Date.Date, Days = days });
             }
             return list.OrderBy(n => n.Deadline).ThenBy(n => n.Kind).ToList();
         }

@@ -62,7 +62,7 @@ namespace SOM
                 Paid = Money.Fmt(paid, o.Currency),
                 Remaining = Money.Fmt(rem, o.Currency),
                 RemainingNum = rem,
-                State = Logic.StateOf(o, today).ToString()
+                State = (Logic.DaysLeft(o, today) ?? 1) <= 0 ? "Due" : "None"   // tint: deadline reached; independent of the reminder setting
             };
         }
     }
@@ -229,35 +229,13 @@ namespace SOM
 
         public static string ToHex(Color c) { return string.Format("#{0:X2}{1:X2}{2:X2}", c.R, c.G, c.B); }
 
-        /// <summary>Transparent badge: just 1-3 red exclamation marks: 3 = overdue, 2 = due today, 1 = due soon. Null when no urgency.</summary>
-        public static UIElement UrgencyBadge(DeadlineState st, double size)
-        {
-            int n = st == DeadlineState.Overdue ? 3 : st == DeadlineState.Today ? 2 : st == DeadlineState.Soon ? 1 : 0;
-            return n == 0 ? null : UrgencyBadge(n, size);
-        }
-
-        /// <summary>Small muted flag: a deadline with no urgency yet.</summary>
-        public static UIElement Flag(double size)
+        /// <summary>The single deadline symbol: one red exclamation mark, no background.</summary>
+        public static UIElement DeadlineMark(double size)
         {
             var canvas = new Canvas { Width = 24, Height = 24 };
             canvas.Children.Add(new System.Windows.Shapes.Path
             {
-                Data = Geometry.Parse("M6,3 L6,21 M6,4.5 L18.5,4.5 L15,9.5 L18.5,14.5 L6,14.5"), Stroke = B("MutedBrush"), StrokeThickness = 2.2,
-                StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round
-            });
-            return new Viewbox { Width = size, Height = size, Child = canvas, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
-        }
-
-        public static UIElement UrgencyBadge(int n, double size)
-        {
-            double[] xs = n == 1 ? new[] { 12.0 } : n == 2 ? new[] { 8.2, 15.8 } : new[] { 5.5, 12.0, 18.5 };
-            var canvas = new Canvas { Width = 24, Height = 24 };
-            var data = new System.Text.StringBuilder();
-            foreach (double x in xs)
-                data.AppendFormat(CultureInfo.InvariantCulture, "M{0},3.5 L{0},14.5 M{0},19.6 L{0},19.7 ", x);
-            canvas.Children.Add(new System.Windows.Shapes.Path
-            {
-                Data = Geometry.Parse(data.ToString()), Stroke = B("DangerBrush"), StrokeThickness = n == 3 ? 2.6 : 3,
+                Data = Geometry.Parse("M12,3.5 L12,14.5 M12,19.6 L12,19.7"), Stroke = B("DangerBrush"), StrokeThickness = 3.2,
                 StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round
             });
             return new Viewbox { Width = size, Height = size, Child = canvas, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };

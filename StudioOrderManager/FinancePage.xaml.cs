@@ -9,29 +9,6 @@ namespace SOM
 {
     public partial class FinancePage : UserControl
     {
-        class MonthRow
-        {
-            public string Month { get; set; }
-            public string Income { get; set; }
-            public string Prepayments { get; set; }
-            public string Expenses { get; set; }
-            public string Profit { get; set; }
-        }
-
-        class StatusRow
-        {
-            public string Status { get; set; }
-            public int Count { get; set; }
-            public string Sum { get; set; }
-        }
-
-        class ClientRow
-        {
-            public string Client { get; set; }
-            public int Orders { get; set; }
-            public string Paid { get; set; }
-        }
-
         class JournalRow
         {
             public FinanceEntry E { get; set; }
@@ -56,15 +33,9 @@ namespace SOM
             LblMonth.Text = Loc.T("Month") + ":";
             LblDay.Text = Loc.T("Day") + ":";
             HdAll.Text = Loc.T("AllTime");
-            HdTable.Text = Loc.T("ByMonth");
-            HdAnalytics.Text = Loc.T("Analytics");
-            HdByStatus.Text = Loc.T("OrdersByStatus");
-            HdTopClients.Text = Loc.T("TopClients");
-            LblSearch.Text = Loc.T("Search") + ":";
             BtnAdd.Content = Loc.T("Add");
             BtnEdit.Content = Loc.T("Edit");
             BtnDel.Content = Loc.T("Delete");
-            BtnCsv.Content = Loc.T("ExportCsv");
 
             // overview selectors
             CbYear.ItemsSource = Logic.Years();
@@ -77,20 +48,6 @@ namespace SOM
             FillDays(DateTime.Today.Year, DateTime.Today.Month);
             CbDay.SelectedValue = 0;
 
-            DgMonths.Columns.Add(Ui.Col("Month", "Month"));
-            DgMonths.Columns.Add(Ui.Col("Kind_Income", "Income", null, 1, true));
-            DgMonths.Columns.Add(Ui.Col("Kind_Prepayment", "Prepayments", null, 1, true));
-            DgMonths.Columns.Add(Ui.Col("Kind_Expense", "Expenses", null, 1, true));
-            DgMonths.Columns.Add(Ui.Col("Profit", "Profit", null, 1, true));
-            DgByStatus.Columns.Add(Ui.Col("Status", "Status", null, 1));
-            DgByStatus.Columns.Add(Ui.Col("Count", "Count", null, 0, true));
-            DgByStatus.Columns.Add(Ui.Col("Price", "Sum", null, 1, true));
-            DgTopClients.Columns.Add(Ui.Col("Client", "Client", null, 1));
-            DgTopClients.Columns.Add(Ui.Col("Orders", "Orders", null, 0, true));
-            DgTopClients.Columns.Add(Ui.Col("Paid", "Paid", null, 1, true));
-            Ui.PassWheel(DgMonths);
-            Ui.PassWheel(DgByStatus);
-            Ui.PassWheel(DgTopClients);
 
             // journal
             var kinds = new List<Opt> { new Opt(Loc.T("AllTypes"), "all") };
@@ -148,8 +105,6 @@ namespace SOM
         }
 
         List<string> codes;
-
-        string M(Func<string, decimal> f) { return Money.Multi(codes, f, "\n"); }
 
         /// <summary>Uniform size and spacing for cards inside the wrap panels.</summary>
         static Border G(Border b)
@@ -249,20 +204,7 @@ namespace SOM
                 tot[cc] = arr;
             }
             var labels = new string[12];
-            var rows = new List<MonthRow>();
-            for (int m = 1; m <= 12; m++)
-            {
-                int mm = m;
-                labels[m - 1] = Loc.Culture.DateTimeFormat.GetAbbreviatedMonthName(m);
-                rows.Add(new MonthRow
-                {
-                    Month = Cap(Loc.Culture.DateTimeFormat.GetMonthName(m)),
-                    Income = M(c => tot[c][mm].Income),
-                    Prepayments = M(c => tot[c][mm].Prepayments),
-                    Expenses = M(c => tot[c][mm].Expenses),
-                    Profit = M(c => tot[c][mm].Profit)
-                });
-            }
+            for (int m = 1; m <= 12; m++) labels[m - 1] = Loc.Culture.DateTimeFormat.GetAbbreviatedMonthName(m);
             ChartsHost.Children.Clear();
             foreach (string cc in codes)
             {
@@ -291,50 +233,6 @@ namespace SOM
                     new ChartSeries { Name = Loc.T("Profit"), Color = Ui.B("SuccessBrush"), NegativeColor = Ui.B("DangerBrush"), Values = profit }
                 });
             }
-            DgMonths.ItemsSource = rows;
-
-            RefreshAnalytics();
-        }
-
-        void RefreshAnalytics()
-        {
-            var db = Store.Data;
-            var paid = Logic.PaidMap();
-            CardsAnalytics.Children.Clear();
-
-            var orders = db.Orders.Where(o => Money.Visible(o.Currency)).ToList();
-            var done = orders.Where(o => o.Status == OrderStatus.Done).ToList();
-            var active = orders.Where(Logic.IsActive).ToList();
-            CardsAnalytics.Children.Add(G(Ui.Card(Loc.T("TotalOrders"), orders.Count.ToString())));
-            CardsAnalytics.Children.Add(G(Ui.Card(Loc.T("CompletedOrders"), done.Count.ToString())));
-            CardsAnalytics.Children.Add(Money4(Loc.T("AvgOrder"), c =>
-            {
-                var l = done.Where(o => o.Currency == c).ToList();
-                return l.Count > 0 ? l.Average(o => o.Price) : 0m;
-            }));
-            CardsAnalytics.Children.Add(Money4(Loc.T("Outstanding"), c => active.Where(o => o.Currency == c)
-                .Sum(o => Math.Max(0, o.Price - (paid.ContainsKey(o.Id) ? paid[o.Id] : 0)))));
-            CardsAnalytics.Children.Add(G(Ui.Card(Loc.T("Nav_clients"), db.Clients.Count.ToString())));
-
-            DgByStatus.ItemsSource = Enum.GetValues(typeof(OrderStatus)).Cast<OrderStatus>().Select(s => new StatusRow
-            {
-                Status = Loc.Status(s),
-                Count = orders.Count(o => o.Status == s),
-                Sum = M(c => orders.Where(o => o.Status == s && o.Currency == c).Sum(o => o.Price))
-            }).ToList();
-
-            var top = db.Clients.Select(c =>
-            {
-                var own = orders.Where(o => o.ClientId == c.Id).ToList();
-                return new { c.Name, Own = own };
-            }).Where(x => x.Own.Count > 0).OrderByDescending(x => x.Own.Count).ThenBy(x => x.Name).Take(5)
-              .Select(x => new ClientRow
-              {
-                  Client = x.Name,
-                  Orders = x.Own.Count,
-                  Paid = M(cc => x.Own.Where(o => o.Currency == cc).Sum(o => paid.ContainsKey(o.Id) ? paid[o.Id] : 0))
-              }).ToList();
-            DgTopClients.ItemsSource = top;
         }
 
         // ---------- journal ----------
@@ -345,7 +243,6 @@ namespace SOM
         {
             if (!ready) return;
             object k = CbKind.SelectedValue;
-            var tokens = TbSearch.Text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             string selectedId = SelectedEntry() == null ? null : SelectedEntry().Id;
 
             var list = new List<JournalRow>();
@@ -354,14 +251,6 @@ namespace SOM
                 if (!Money.Visible(en.Currency)) continue;
                 if (k is EntryKind && en.Kind != (EntryKind)k) continue;
                 string order = Logic.OrderTitle(en.OrderId);
-                if (tokens.Length > 0)
-                {
-                    string h = en.Note + " " + order + " " + Loc.Kind(en.Kind) + " " + en.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                    bool all = true;
-                    foreach (var t in tokens)
-                        if (h.IndexOf(t, StringComparison.CurrentCultureIgnoreCase) < 0) { all = false; break; }
-                    if (!all) continue;
-                }
                 list.Add(new JournalRow
                 {
                     E = en,
@@ -434,14 +323,5 @@ namespace SOM
             Reload();
         }
 
-        void Csv_Click(object sender, RoutedEventArgs e)
-        {
-            var rows = DgJournal.Items.OfType<JournalRow>().Select(r => (IEnumerable<string>)new[]
-            {
-                r.E.Date.ToString("yyyy-MM-dd"), r.Type, r.E.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture), r.E.Currency, r.Order, r.Note
-            }).ToList();
-            Ui.SaveCsv(Ui.Owner, "finance.csv",
-                new[] { Loc.T("Date"), Loc.T("Type"), Loc.T("Amount"), Loc.T("Currency"), Loc.T("Order"), Loc.T("Note") }, rows);
-        }
     }
 }

@@ -17,9 +17,7 @@
     <SolidColorBrush x:Key="SuccessBrush" Color="#FF4CC38A"/>
     <SolidColorBrush x:Key="WarnBrush" Color="#FFFFC580"/>
     <SolidColorBrush x:Key="InputBgBrush" Color="#FF101012"/>
-    <SolidColorBrush x:Key="OverdueBgBrush" Color="#FF4A2326"/>
-    <SolidColorBrush x:Key="TodayBgBrush" Color="#FF4A3417"/>
-    <SolidColorBrush x:Key="SoonBgBrush" Color="#FF1C2850"/>
+    <SolidColorBrush x:Key="DueBgBrush" Color="#FF4A2326"/>
     <SolidColorBrush x:Key="ScrollThumbBrush" Color="#FF3A3A42"/>
     <SolidColorBrush x:Key="SelectionBgBrush" Color="#FF1C2850"/>
     <SolidColorBrush x:Key="PillBrush" Color="#FFF1EEE6"/>
@@ -48,10 +46,10 @@
     <SolidColorBrush x:Key="PhaseYellowBrush" Color="#FFF2C230"/>
     <SolidColorBrush x:Key="PhaseGreenBrush" Color="#FF4CC38A"/>
     <SolidColorBrush x:Key="PhaseGreyBrush" Color="#FF6A6A74"/>
+    <SolidColorBrush x:Key="HeatOverdueBrush" Color="#FF8B2B31"/>
     <SolidColorBrush x:Key="Heat1Brush" Color="#FF4A2A1C"/>
     <SolidColorBrush x:Key="Heat2Brush" Color="#FF7A3F22"/>
     <SolidColorBrush x:Key="Heat3Brush" Color="#FFB04A18"/>
-    <SolidColorBrush x:Key="HeatOverdueBrush" Color="#FF8B2B31"/>
     <!-- system brush overrides so default template parts follow the theme -->
     <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#FF151518"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#FF151518"/>

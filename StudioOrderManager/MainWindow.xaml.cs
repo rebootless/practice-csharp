@@ -22,6 +22,9 @@ namespace SOM
         bool building;
         DispatcherTimer timer;
 
+        HashSet<string> notificationKeys = new HashSet<string>();
+        bool notificationsInitialized;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -253,6 +256,22 @@ namespace SOM
         void RefreshNotifications()
         {
             var list = Logic.Notifications(DateTime.Today);
+            var currentKeys = new HashSet<string>(list.Select(n => n.Key));
+
+            bool hasNewNotifications = notificationsInitialized &&
+                currentKeys.Any(k => !notificationKeys.Contains(k));
+
+            notificationKeys = currentKeys;
+            notificationsInitialized = true;
+
+            if (hasNewNotifications)
+            {
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (IsVisible && Logic.Notifications(DateTime.Today).Count > 0)
+                        NotifPopup.IsOpen = true;
+                }));
+            }
             BtnNotif.Content = Loc.T("Notifications") + " (" + list.Count + ")";
             BtnNotif.FontWeight = list.Count > 0 ? FontWeights.Bold : FontWeights.Normal;
             NotifEmpty.Text = Loc.T("NoNotifications");
@@ -278,17 +297,17 @@ namespace SOM
 
                 string head;
                 Brush bg = Ui.B("Surface2Brush");
-                UIElement urgency = Ui.UrgencyBadge(n.State == DeadlineState.Overdue || n.State == DeadlineState.Today ? n.State : DeadlineState.Soon, 22);
-                string kindKey = n.Kind == NotifKind.Start ? "Start" : n.Kind == NotifKind.End ? "End" : null;
+                UIElement urgency = Ui.DeadlineMark(22);
+                string kindKey = n.Kind == NotifKind.Start ? "Start" : null;
                 if (n.Kind == NotifKind.Note)
                     head = n.Days <= 0 ? Loc.T("Notif_NoteToday") : Loc.F("Notif_NoteSoon", n.Days);
                 else if (kindKey != null)
-                    head = n.State == DeadlineState.Overdue ? Loc.F("Notif_" + kindKey + "Overdue", -n.Days)
-                         : n.State == DeadlineState.Today ? Loc.T("Notif_" + kindKey + "Today")
+                    head = n.Days < 0 ? Loc.F("Notif_" + kindKey + "Overdue", -n.Days)
+                         : n.Days == 0 ? Loc.T("Notif_" + kindKey + "Today")
                          : Loc.F("Notif_" + kindKey + "Soon", n.Days);
                 else
-                    head = n.State == DeadlineState.Overdue ? Loc.F("Notif_Overdue", -n.Days)
-                         : n.State == DeadlineState.Today ? Loc.T("Notif_Today")
+                    head = n.Days < 0 ? Loc.F("Notif_Overdue", -n.Days)
+                         : n.Days == 0 ? Loc.T("Notif_Today")
                          : Loc.F("Notif_Soon", n.Days);
 
                 var text = new StackPanel();

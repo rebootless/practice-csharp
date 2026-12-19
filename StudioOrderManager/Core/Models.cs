@@ -8,7 +8,6 @@ namespace SOM
     public enum OrderStatus { New = 0, InProgress = 1, Review = 2, AwaitingPayment = 3, Done = 4, Cancelled = 5 }
     public enum EntryKind { Income = 0, Prepayment = 1, Expense = 2 }
     public enum GalleryCategory { Reference = 0, Sketch = 1, Final = 2, Other = 3 }
-    public enum DeadlineState { None, Overdue, Today, Soon, Later }
 
     public static class Ids
     {
@@ -27,12 +26,18 @@ namespace SOM
         [DataMember] public string Currency { get; set; }
         [DataMember] public DateTime? StartDate { get; set; }
         [DataMember] public DateTime? EndDate { get; set; }
-        [DataMember] public DateTime? Deadline { get; set; }
+        /// <summary>Old data files stored a separate deadline (manual field). Read once into EndDate if needed, then always cleared on save.</summary>
+        [DataMember(Name = "Deadline")] public DateTime? LegacyDeadline { get; set; }
+        /// <summary>The deadline is calculated, never typed in: it is the end of the work.</summary>
+        public DateTime? Deadline { get { return EndDate; } }
         [DataMember] public OrderStatus Status { get; set; }
         [DataMember] public List<string> Links { get; set; }
         [DataMember] public DateTime Created { get; set; }
         /// <summary>Calendar bar colour "#RRGGBB"; null = default pastel.</summary>
         [DataMember] public string Color { get; set; }
+
+        [OnSerializing]
+        void BeforeSerializing(StreamingContext context) { LegacyDeadline = null; }   // nuke the leftover manual deadline field; EndDate is the only truth
 
         public Order()
         {
@@ -75,6 +80,8 @@ namespace SOM
         [DataMember] public string Social { get; set; }
         [DataMember] public string Notes { get; set; }
         [DataMember] public DateTime Created { get; set; }
+        /// <summary>Computed for the client list: order count and what is still owed. Not stored.</summary>
+        public string Summary { get { return Logic.ClientSummary(Id); } }
 
         public Client()
         {
@@ -108,22 +115,6 @@ namespace SOM
         [DataMember] public string Note { get; set; }
 
         public PriceItem() { Id = Ids.New(); Name = ""; Format = ""; Note = ""; Currency = Money.Def; }
-    }
-
-    [DataContract]
-    public class CustomTable
-    {
-        [DataMember] public string Id { get; set; }
-        [DataMember] public string Name { get; set; }
-        [DataMember] public List<string> Columns { get; set; }
-        [DataMember] public List<List<string>> Rows { get; set; }
-
-        public CustomTable()
-        {
-            Id = Ids.New(); Name = "";
-            Columns = new List<string>();
-            Rows = new List<List<string>>();
-        }
     }
 
     /// <summary>Free note pinned to a calendar day (personal things, reminders), independent of orders.</summary>
@@ -165,11 +156,12 @@ namespace SOM
         [DataMember] public List<FinanceEntry> Entries { get; set; }
         [DataMember] public List<GalleryItem> Gallery { get; set; }
         [DataMember] public List<PriceItem> Prices { get; set; }
-        [DataMember] public List<CustomTable> Tables { get; set; }
         [DataMember] public List<string> Dismissed { get; set; }
         [DataMember] public List<CalendarNote> Notes { get; set; }
 
-        public Database() { Version = 1; Normalize(); }
+        public const int CurrentVersion = 2;   // 2 = v1.0.2: no custom tables, reminder-window dismissal keys
+
+        public Database() { Version = CurrentVersion; Normalize(); }
 
         // DataContract deserialization skips constructors: make sure nothing is null.
         public void Normalize()
@@ -180,10 +172,10 @@ namespace SOM
             if (Entries == null) Entries = new List<FinanceEntry>();
             if (Gallery == null) Gallery = new List<GalleryItem>();
             if (Prices == null) Prices = new List<PriceItem>();
-            if (Tables == null) Tables = new List<CustomTable>();
             if (Dismissed == null) Dismissed = new List<string>();
             if (Notes == null) Notes = new List<CalendarNote>();
             if (Settings.ReminderDays < 0) Settings.ReminderDays = 3;
+            if (Settings.ReminderDays > 365) Settings.ReminderDays = 365;
             if (string.IsNullOrEmpty(Settings.Language)) Settings.Language = "en";
             if (string.IsNullOrEmpty(Settings.Currency)) Settings.Currency = "USD";
             if (Array.IndexOf(Money.Codes, Settings.Currency) < 0) Settings.Currency = "USD";
@@ -221,16 +213,6 @@ namespace SOM
                 if (p.Note == null) p.Note = "";
                 if (Array.IndexOf(Money.Codes, p.Currency) < 0) p.Currency = Settings.Currency;
             }
-            foreach (var t in Tables)
-            {
-                if (t.Columns == null) t.Columns = new List<string>();
-                if (t.Rows == null) t.Rows = new List<List<string>>();
-                for (int i = 0; i < t.Rows.Count; i++)
-                {
-                    if (t.Rows[i] == null) t.Rows[i] = new List<string>();
-                    while (t.Rows[i].Count < t.Columns.Count) t.Rows[i].Add("");
-                }
-            }
             foreach (var n in Notes)
             {
                 if (n.Text == null) n.Text = "";
@@ -247,9 +229,10 @@ namespace SOM
             foreach (var o in Orders)
             {
                 if (!string.IsNullOrEmpty(o.ClientId) && !clientIds.Contains(o.ClientId)) o.ClientId = null;
+                if (!o.EndDate.HasValue && o.LegacyDeadline.HasValue) o.EndDate = o.LegacyDeadline;   // one-shot migrate from the old manual deadline field
+                o.LegacyDeadline = null;   // always wipe the leftover separate field — no more ghosts from manual installs
                 if (o.StartDate.HasValue) o.StartDate = o.StartDate.Value.Date;
                 if (o.EndDate.HasValue) o.EndDate = o.EndDate.Value.Date;
-                if (o.Deadline.HasValue) o.Deadline = o.Deadline.Value.Date;
                 if (o.StartDate.HasValue && o.EndDate.HasValue && o.EndDate.Value < o.StartDate.Value)
                 {
                     var t = o.StartDate; o.StartDate = o.EndDate; o.EndDate = t;

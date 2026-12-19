@@ -20,7 +20,6 @@ namespace SOM
             BtnNewOrder.Content = Loc.T("NewOrderForClient");
             HdHistory.Text = Loc.T("OrderHistory");
             TxtNone.Text = Loc.T("NoClientSelected");
-            TbSearch.ToolTip = Loc.T("Search");
             Ui.AddOrderColumns(DgOrders, false);
             Ui.PassWheel(DgOrders);
             ready = true;
@@ -30,13 +29,7 @@ namespace SOM
         void RefreshList(string selectId)
         {
             if (!ready) return;
-            var tokens = TbSearch.Text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             var list = Store.Data.Clients
-                .Where(c =>
-                {
-                    string h = c.Name + " " + c.Phone + " " + c.Email + " " + c.Social + " " + c.Notes;
-                    return tokens.All(t => h.IndexOf(t, StringComparison.CurrentCultureIgnoreCase) >= 0);
-                })
                 .OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             string keep = selectId ?? (current == null ? null : current.Id);
             Lb.ItemsSource = list;
@@ -44,8 +37,6 @@ namespace SOM
             Lb.SelectedItem = sel;
             if (sel == null) Load(null);
         }
-
-        void Search_Changed(object sender, TextChangedEventArgs e) { RefreshList(null); }
 
         void Lb_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -108,7 +99,6 @@ namespace SOM
             var c = new Client { Name = name };
             Store.Data.Clients.Add(c);
             Store.Save();
-            TbSearch.Text = "";
             RefreshList(c.Id);
             TbPhone.Focus();
         }
@@ -126,14 +116,14 @@ namespace SOM
         void NewOrder_Click(object sender, RoutedEventArgs e)
         {
             if (current == null) return;
-            if (OrderWindow.New(Ui.Owner, current.Id)) RefreshHistory();
+            if (OrderWindow.New(Ui.Owner, current.Id)) RefreshList(current.Id);
         }
 
         void Orders_DoubleClick(object sender, MouseButtonEventArgs e)
         {
             var row = DgOrders.SelectedItem as OrderRow;
             if (row == null) return;
-            if (OrderWindow.Edit(Ui.Owner, row.O.Id)) RefreshHistory();
+            if (current != null && OrderWindow.Edit(Ui.Owner, row.O.Id)) RefreshList(current.Id);
         }
     }
 }

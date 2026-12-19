@@ -676,14 +676,8 @@
     </Style>
     <Style x:Key="OrderRowStyle" TargetType="DataGridRow" BasedOn="{StaticResource GridRow}">
         <Style.Triggers>
-            <DataTrigger Binding="{Binding State}" Value="Overdue">
-                <Setter Property="Background" Value="{DynamicResource OverdueBgBrush}"/>
-            </DataTrigger>
-            <DataTrigger Binding="{Binding State}" Value="Today">
-                <Setter Property="Background" Value="{DynamicResource TodayBgBrush}"/>
-            </DataTrigger>
-            <DataTrigger Binding="{Binding State}" Value="Soon">
-                <Setter Property="Background" Value="{DynamicResource SoonBgBrush}"/>
+            <DataTrigger Binding="{Binding State}" Value="Due">
+                <Setter Property="Background" Value="{DynamicResource DueBgBrush}"/>
             </DataTrigger>
         </Style.Triggers>
     </Style>
